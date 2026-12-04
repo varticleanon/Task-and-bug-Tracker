@@ -15,35 +15,29 @@ import (
 )
 
 type AuthHandler struct {
-	pool               *pgxpool.Pool
-	sessionStore       *auth.SessionStore
-	csrfSecret         []byte
-	isProd             bool
-	recaptchaSecret    string
-	recaptchaHostnames []string
+	pool         *pgxpool.Pool
+	sessionStore *auth.SessionStore
+	csrfSecret   []byte
+	isProd       bool
 }
 
-func NewAuthHandler(pool *pgxpool.Pool, sessionStore *auth.SessionStore, csrfSecret []byte, isProd bool, recaptchaSecret string, recaptchaHostnames ...string) *AuthHandler {
+func NewAuthHandler(pool *pgxpool.Pool, sessionStore *auth.SessionStore, csrfSecret []byte, isProd bool) *AuthHandler {
 	return &AuthHandler{
-		pool:               pool,
-		sessionStore:       sessionStore,
-		csrfSecret:         csrfSecret,
-		isProd:             isProd,
-		recaptchaSecret:    recaptchaSecret,
-		recaptchaHostnames: recaptchaHostnames,
+		pool:         pool,
+		sessionStore: sessionStore,
+		csrfSecret:   csrfSecret,
+		isProd:       isProd,
 	}
 }
 
 type LoginRequest struct {
-	Email          string `json:"email"`
-	Password       string `json:"password"`
-	RecaptchaToken string `json:"g-recaptcha-response"`
+	Email    string `json:"email"`
+	Password string `json:"password"`
 }
 
 type ChangePasswordRequest struct {
 	CurrentPassword string `json:"current_password"`
 	NewPassword     string `json:"new_password"`
-	RecaptchaToken  string `json:"g-recaptcha-response"`
 }
 
 type UpdateProfileRequest struct {
@@ -57,11 +51,6 @@ func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 	var req LoginRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		response.SendError(w, r, http.StatusBadRequest, "BAD_REQUEST", "Invalid request payload")
-		return
-	}
-
-	if !verifyRecaptcha(h.recaptchaSecret, req.RecaptchaToken, requestRemoteIP(r), h.recaptchaHostnames) {
-		response.SendError(w, r, http.StatusBadRequest, "RECAPTCHA_FAILED", "reCAPTCHA verification failed")
 		return
 	}
 
@@ -301,11 +290,6 @@ func (h *AuthHandler) ChangePassword(w http.ResponseWriter, r *http.Request) {
 	var req ChangePasswordRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		response.SendError(w, r, http.StatusBadRequest, "BAD_REQUEST", "Invalid request payload")
-		return
-	}
-
-	if !verifyRecaptcha(h.recaptchaSecret, req.RecaptchaToken, requestRemoteIP(r), h.recaptchaHostnames) {
-		response.SendError(w, r, http.StatusBadRequest, "RECAPTCHA_FAILED", "reCAPTCHA verification failed")
 		return
 	}
 

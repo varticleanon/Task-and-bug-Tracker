@@ -59,12 +59,11 @@ export class AuthService {
   }
 
   /** Memanggil POST /auth/login dan menyimpan user di signal. */
-  login(email: string, password: string, recaptchaToken: string): Observable<AuthResponse> {
+  login(email: string, password: string): Observable<AuthResponse> {
     return this.http
       .post<AuthResponse>(`${environment.apiUrl}/auth/login`, {
         email,
-        password,
-        'g-recaptcha-response': recaptchaToken
+        password
       })
       .pipe(
         timeout(30000),
@@ -110,14 +109,12 @@ export class AuthService {
   /** Memanggil POST /auth/change-password; server menerbitkan sesi baru. */
   changePassword(
     currentPassword: string,
-    newPassword: string,
-    recaptchaToken: string
+    newPassword: string
   ): Observable<ChangePasswordResponse> {
     return this.http
       .post<ChangePasswordResponse>(`${environment.apiUrl}/auth/change-password`, {
         current_password: currentPassword,
-        new_password: newPassword,
-        'g-recaptcha-response': recaptchaToken
+        new_password: newPassword
       })
       .pipe(tap(res => this.setUser(res.data.user)));
   }

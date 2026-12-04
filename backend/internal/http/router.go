@@ -2,7 +2,6 @@ package http
 
 import (
 	"net/http"
-	"strings"
 
 	"github.com/go-chi/chi/v5"
 	chiMiddleware "github.com/go-chi/chi/v5/middleware"
@@ -14,7 +13,7 @@ import (
 	"time"
 )
 
-func NewRouter(pool *pgxpool.Pool, sessionStore *auth.SessionStore, csrfSecret string, isProd bool, recaptchaSecret string, recaptchaHostnames string, store storage.Storage) http.Handler {
+func NewRouter(pool *pgxpool.Pool, sessionStore *auth.SessionStore, csrfSecret string, isProd bool, store storage.Storage) http.Handler {
 	r := chi.NewRouter()
 
 	r.Use(chiMiddleware.RequestID)
@@ -31,13 +30,7 @@ func NewRouter(pool *pgxpool.Pool, sessionStore *auth.SessionStore, csrfSecret s
 	r.Get("/health/live", healthHandler.Live)
 	r.Get("/health/ready", healthHandler.Ready)
 
-	var allowedHosts []string
-	for _, host := range strings.Split(recaptchaHostnames, ",") {
-		if host = strings.TrimSpace(host); host != "" {
-			allowedHosts = append(allowedHosts, host)
-		}
-	}
-	authHandler := handlers.NewAuthHandler(pool, sessionStore, []byte(csrfSecret), isProd, recaptchaSecret, allowedHosts...)
+	authHandler := handlers.NewAuthHandler(pool, sessionStore, []byte(csrfSecret), isProd)
 	profileHandler := handlers.NewProfileHandler(pool, store)
 	r.Post("/api/v1/auth/login", authHandler.Login)
 

@@ -1,12 +1,10 @@
-import { AfterViewInit, Component, ElementRef, OnDestroy, inject, signal, viewChild } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { finalize } from 'rxjs';
 import { AuthService } from '../../core/services/auth.service';
-import { RecaptchaService } from '../../core/services/recaptcha.service';
-import { environment } from '../../../environments/environment';
 import { IconComponent } from '../../shared/components/icon/icon.component';
 
 @Component({
@@ -76,17 +74,10 @@ import { IconComponent } from '../../shared/components/icon/icon.component';
             }
           </div>
 
-          @if (recaptchaEnabled) {
-            <div #recaptcha class="recaptcha-widget"></div>
-            @if (recaptchaError()) {
-              <span class="field-error">Verifikasi keamanan gagal dimuat. Muat ulang halaman.</span>
-            }
-          }
-
           <button
             class="btn btn-primary btn-lg btn-block"
             type="submit"
-            [disabled]="isLoading() || loginForm.invalid || (recaptchaEnabled && !recaptchaToken())"
+            [disabled]="isLoading() || loginForm.invalid"
           >
             @if (isLoading()) {
               <span class="spinner spinner-sm" aria-hidden="true"></span>
@@ -139,14 +130,11 @@ import { IconComponent } from '../../shared/components/icon/icon.component';
     }
   `
 })
-export class LoginComponent implements AfterViewInit, OnDestroy {
+export class LoginComponent {
   private readonly fb = inject(FormBuilder);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
-  private readonly recaptcha = inject(RecaptchaService);
-  private readonly recaptchaHost = viewChild<ElementRef<HTMLElement>>('recaptcha');
-  private readonly recaptchaWidgetId = signal<number | null>(null);
 
   readonly loginForm = this.fb.group({
     email: ['', [Validators.required, Validators.email]],
@@ -156,27 +144,6 @@ export class LoginComponent implements AfterViewInit, OnDestroy {
   readonly showPassword = signal(false);
   readonly isLoading = signal(false);
   readonly errorMessage = signal<string | null>(null);
-  protected readonly recaptchaEnabled = environment.recaptchaEnabled;
-  readonly recaptchaToken = signal('');
-  readonly recaptchaError = signal(false);
-
-  ngAfterViewInit(): void {
-    if (!this.recaptchaEnabled) return;
-    const host = this.recaptchaHost();
-    if (!host) return;
-    this.recaptcha
-      .render(host.nativeElement, token => this.recaptchaToken.set(token), () =>
-        this.recaptchaToken.set('')
-      )
-      .then(id => this.recaptchaWidgetId.set(id))
-      .catch(() => this.recaptchaError.set(true));
-  }
-
-  ngOnDestroy(): void {
-    if (!this.recaptchaEnabled) return;
-    const id = this.recaptchaWidgetId();
-    if (id !== null) this.recaptcha.reset(id);
-  }
 
   emailInvalid(): string | null {
     const control = this.loginForm.get('email');
@@ -193,22 +160,9 @@ export class LoginComponent implements AfterViewInit, OnDestroy {
     return null;
   }
 
-  private resetRecaptcha(): void {
-    if (!this.recaptchaEnabled) return;
-    const id = this.recaptchaWidgetId();
-    if (id !== null) this.recaptcha.reset(id);
-    this.recaptchaToken.set('');
-  }
-
   onSubmit(): void {
     if (this.loginForm.invalid) {
       this.loginForm.markAllAsTouched();
-      return;
-    }
-
-    const token = this.recaptchaEnabled ? this.recaptchaToken() : '';
-    if (this.recaptchaEnabled && !token) {
-      this.errorMessage.set('Selesaikan verifikasi keamanan terlebih dahulu.');
       return;
     }
 
@@ -218,7 +172,7 @@ export class LoginComponent implements AfterViewInit, OnDestroy {
     const { email, password } = this.loginForm.getRawValue();
 
     this.auth
-      .login(email!.trim(), password!, token)
+      .login(email!.trim(), password!)
       .pipe(finalize(() => this.isLoading.set(false)))
       .subscribe({
         next: res => {
@@ -236,11 +190,8 @@ export class LoginComponent implements AfterViewInit, OnDestroy {
           }
         },
         error: (err: HttpErrorResponse) => {
-          this.resetRecaptcha();
           const code = err?.error?.error?.code;
-          if (code === 'RECAPTCHA_FAILED') {
-            this.errorMessage.set('Verifikasi keamanan gagal. Silakan coba lagi.');
-          } else if (code === 'ACCOUNT_DISABLED') {
+          if (code === 'ACCOUNT_DISABLED') {
             this.errorMessage.set('Akun Anda dinonaktifkan. Hubungi administrator.');
           } else if (code === 'INVALID_CREDENTIALS') {
             this.errorMessage.set('Email atau password salah. Silakan coba lagi.');

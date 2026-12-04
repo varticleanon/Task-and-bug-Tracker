@@ -47,7 +47,7 @@ func main() {
 	}
 
 	isProd := cfg.AppEnv == "production" || cfg.AppEnv == "prod"
-	router := internalHTTP.NewRouter(pool, sessionStore, cfg.CSRFSecret, isProd, cfg.RecaptchaSecret, cfg.RecaptchaHostnames, store)
+	router := internalHTTP.NewRouter(pool, sessionStore, cfg.CSRFSecret, isProd, store)
 
 	server := &http.Server{
 		Addr:         cfg.HTTPAddr,

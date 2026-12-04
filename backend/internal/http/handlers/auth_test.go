@@ -30,7 +30,7 @@ func TestAuthEndpointsIntegration(t *testing.T) {
 
 	sessionStore := auth.NewSessionStore(pool)
 	csrfSecret := []byte("super-secret-csrf-key-32-bytes!")
-	handler := NewAuthHandler(pool, sessionStore, csrfSecret, false, "")
+	handler := NewAuthHandler(pool, sessionStore, csrfSecret, false)
 	authMiddleware := middleware.RequireAuth(sessionStore, pool, false)
 
 	testUserID := uuid.New()

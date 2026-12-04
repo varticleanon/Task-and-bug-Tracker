@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, OnDestroy, inject, signal, viewChild } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   AbstractControl,
@@ -10,8 +10,6 @@ import {
 import { ActivatedRoute, Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AuthService } from '../../core/services/auth.service';
-import { RecaptchaService } from '../../core/services/recaptcha.service';
-import { environment } from '../../../environments/environment';
 
 function matchPasswords(control: AbstractControl): ValidationErrors | null {
   const current = control.get('new_password')?.value;
@@ -127,17 +125,10 @@ function passwordComplexity(control: AbstractControl): ValidationErrors | null {
             }
           </div>
 
-          @if (recaptchaEnabled) {
-            <div #recaptcha class="recaptcha-widget"></div>
-            @if (recaptchaError()) {
-              <span class="field-error">Verifikasi keamanan gagal dimuat. Muat ulang halaman.</span>
-            }
-          }
-
           <button
             class="btn btn-primary btn-lg btn-block"
             type="submit"
-            [disabled]="isLoading() || passwordForm.invalid || (recaptchaEnabled && !recaptchaToken())"
+            [disabled]="isLoading() || passwordForm.invalid"
           >
             @if (isLoading()) {
               <span class="spinner spinner-sm" aria-hidden="true"></span>
@@ -156,14 +147,11 @@ function passwordComplexity(control: AbstractControl): ValidationErrors | null {
     }
   `
 })
-export class ChangePasswordComponent implements AfterViewInit, OnDestroy {
+export class ChangePasswordComponent {
   private readonly fb = inject(FormBuilder);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
-  private readonly recaptcha = inject(RecaptchaService);
-  private readonly recaptchaHost = viewChild<ElementRef<HTMLElement>>('recaptcha');
-  private readonly recaptchaWidgetId = signal<number | null>(null);
 
   readonly passwordForm = this.fb.group(
     {
@@ -183,31 +171,10 @@ export class ChangePasswordComponent implements AfterViewInit, OnDestroy {
   readonly errorMessage = signal<string | null>(null);
   readonly currentPasswordError = signal(false);
   readonly mustChange = signal(false);
-  protected readonly recaptchaEnabled = environment.recaptchaEnabled;
-  readonly recaptchaToken = signal('');
-  readonly recaptchaError = signal(false);
 
   constructor() {
     // Server tetap sumber kebenaran; nilai ini hanya untuk ditampilkan.
     this.mustChange.set(this.auth.currentUser()?.must_change_password ?? false);
-  }
-
-  ngAfterViewInit(): void {
-    if (!this.recaptchaEnabled) return;
-    const host = this.recaptchaHost();
-    if (!host) return;
-    this.recaptcha
-      .render(host.nativeElement, token => this.recaptchaToken.set(token), () =>
-        this.recaptchaToken.set('')
-      )
-      .then(id => this.recaptchaWidgetId.set(id))
-      .catch(() => this.recaptchaError.set(true));
-  }
-
-  ngOnDestroy(): void {
-    if (!this.recaptchaEnabled) return;
-    const id = this.recaptchaWidgetId();
-    if (id !== null) this.recaptcha.reset(id);
   }
 
   isInvalid(controlName: string): boolean {
@@ -220,22 +187,9 @@ export class ChangePasswordComponent implements AfterViewInit, OnDestroy {
     return !!confirm?.touched && this.passwordForm.hasError('passwordMismatch');
   }
 
-  private resetRecaptcha(): void {
-    if (!this.recaptchaEnabled) return;
-    const id = this.recaptchaWidgetId();
-    if (id !== null) this.recaptcha.reset(id);
-    this.recaptchaToken.set('');
-  }
-
   onSubmit(): void {
     if (this.passwordForm.invalid) {
       this.passwordForm.markAllAsTouched();
-      return;
-    }
-
-    const token = this.recaptchaEnabled ? this.recaptchaToken() : '';
-    if (this.recaptchaEnabled && !token) {
-      this.errorMessage.set('Selesaikan verifikasi keamanan terlebih dahulu.');
       return;
     }
 
@@ -245,7 +199,7 @@ export class ChangePasswordComponent implements AfterViewInit, OnDestroy {
 
     const { current_password, new_password } = this.passwordForm.getRawValue();
 
-    this.auth.changePassword(current_password!, new_password!, token).subscribe({
+    this.auth.changePassword(current_password!, new_password!).subscribe({
       next: () => {
         this.isLoading.set(false);
         const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
@@ -253,11 +207,8 @@ export class ChangePasswordComponent implements AfterViewInit, OnDestroy {
       },
       error: (err: HttpErrorResponse) => {
         this.isLoading.set(false);
-        this.resetRecaptcha();
         const code = err?.error?.error?.code;
-        if (code === 'RECAPTCHA_FAILED') {
-          this.errorMessage.set('Verifikasi keamanan gagal. Silakan coba lagi.');
-        } else if (code === 'INVALID_CREDENTIALS') {
+        if (code === 'INVALID_CREDENTIALS') {
           this.currentPasswordError.set(true);
           this.errorMessage.set('Password saat ini tidak cocok.');
         } else {

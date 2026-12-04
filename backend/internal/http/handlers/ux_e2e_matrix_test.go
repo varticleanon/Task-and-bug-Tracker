@@ -25,7 +25,7 @@ func setupE2ERouter(pool *pgxpool.Pool, sessionStore *auth.SessionStore, store s
 	r.Use(middleware.Recoverer)
 	r.Use(middleware.OriginValidation)
 
-	authHandler := NewAuthHandler(pool, sessionStore, []byte("super-secret-key-for-dev-only"), false, "")
+	authHandler := NewAuthHandler(pool, sessionStore, []byte("super-secret-key-for-dev-only"), false)
 	itemHandler := NewItemHandler(pool)
 	attachHandler := NewAttachmentHandler(pool, store)
 
