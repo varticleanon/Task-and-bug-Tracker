@@ -29,7 +29,7 @@ func setupFullTestRouter(pool *pgxpool.Pool, sessionStore *auth.SessionStore, st
 	r.Get("/health/live", healthHandler.Live)
 	r.Get("/health/ready", healthHandler.Ready)
 
-	authHandler := NewAuthHandler(pool, sessionStore, []byte("test-csrf-secret"), true)
+	authHandler := NewAuthHandler(pool, sessionStore, []byte("test-csrf-secret"), true, "")
 	r.Post("/api/v1/auth/login", authHandler.Login)
 
 	r.Group(func(r chi.Router) {

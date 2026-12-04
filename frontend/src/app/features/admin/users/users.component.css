@@ -89,7 +89,7 @@
 
 .user-card-actions {
   display: flex;
-  gap: var(--space-2);
+  gap: var(--space-3);
   flex-wrap: wrap;
   margin-top: auto;
 }

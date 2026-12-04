@@ -27,6 +27,9 @@ paths:
                   minLength: 8
                   maxLength: 128
                   description: Password pengguna (minimal 8 karakter, huruf besar, huruf kecil, angka, simbol; dihash Argon2id di server)
+                g-recaptcha-response:
+                  type: string
+                  description: Token reCAPTCHA v2 dari widget (diverifikasi server-side)
       responses:
         '200':
           description: Login berhasil, session dibuat, cookie set
@@ -170,6 +173,9 @@ paths:
                   minLength: 8
                   maxLength: 128
                   description: New password baru (minimal 8 karakter, huruf besar, huruf kecil, angka, simbol)
+                g-recaptcha-response:
+                  type: string
+                  description: Token reCAPTCHA v2 dari widget (diverifikasi server-side)
       responses:
         '200':
           description: Password successfully updated, session rotated
@@ -200,7 +206,7 @@ paths:
         '401':
           description: Authentication required or current password incorrect
         '400':
-          description: Validation error - new password must be 8-128 characters with uppercase, lowercase, number, and symbol
+          description: Validation error - new password must be 8-128 characters with uppercase, lowercase, number, and symbol; or reCAPTCHA verification failed
 
   /admin/users:
     get:

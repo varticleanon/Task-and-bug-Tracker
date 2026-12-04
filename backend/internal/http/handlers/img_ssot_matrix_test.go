@@ -42,7 +42,7 @@ func setupImageTestRouter(pool *pgxpool.Pool, sessionStore *auth.SessionStore, s
 	r.Use(middleware.Recoverer)
 	r.Use(middleware.OriginValidation)
 
-	authHandler := NewAuthHandler(pool, sessionStore, []byte("super-secret-key-for-dev-only"), true)
+	authHandler := NewAuthHandler(pool, sessionStore, []byte("super-secret-key-for-dev-only"), true, "")
 
 	r.Group(func(r chi.Router) {
 		r.Use(middleware.RequireAuth(sessionStore, pool, false))

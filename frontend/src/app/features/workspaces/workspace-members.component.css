@@ -31,5 +31,6 @@
 }
 
 .table-actions {
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
+  row-gap: var(--space-2);
 }
