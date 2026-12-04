@@ -38,20 +38,12 @@
       <div class="form-grid">
         <div class="form-group">
           <label class="form-label" for="type">Tipe pekerjaan</label>
-          <select id="type" class="form-control" formControlName="type">
-            <option value="TASK">Task</option>
-            <option value="BUG">Bug</option>
-          </select>
+          <app-select id="type" ariaLabel="Tipe pekerjaan" [options]="typeOptions" formControlName="type" />
         </div>
 
         <div class="form-group">
           <label class="form-label" for="priority">Prioritas</label>
-          <select id="priority" class="form-control" formControlName="priority">
-            <option value="LOW">Rendah</option>
-            <option value="MEDIUM">Sedang</option>
-            <option value="HIGH">Tinggi</option>
-            <option value="CRITICAL">Kritis</option>
-          </select>
+          <app-select id="priority" ariaLabel="Prioritas" [options]="priorityOptions" formControlName="priority" />
         </div>
       </div>
 
@@ -76,6 +68,7 @@
           class="form-control"
           formControlName="description"
           rows="4"
+          appAutogrow
           placeholder="Konteks, tujuan, dan kriteria selesai"
         ></textarea>
       </div>
@@ -83,25 +76,17 @@
       <div class="form-grid">
         <div class="form-group">
           <label class="form-label" for="status">Status</label>
-          <select id="status" class="form-control" formControlName="status">
-            <option value="TODO">Belum mulai</option>
-            <option value="IN_PROGRESS">Dikerjakan</option>
-            <option value="IN_REVIEW">Ditinjau</option>
-            <option value="BLOCKED">Terhambat</option>
-            <option value="DONE">Selesai</option>
-          </select>
+          <app-select id="status" ariaLabel="Status" [options]="statusOptions" formControlName="status" />
         </div>
 
         <div class="form-group">
           <label class="form-label" for="assignee_id">Penanggung jawab (PIC)</label>
-          <select id="assignee_id" class="form-control" formControlName="assignee_id">
-            <option [ngValue]="null">Belum ditugaskan</option>
-            @for (member of members(); track member.user_id) {
-              <option [value]="member.user_id">
-                {{ member.name }} ({{ member.email }})
-              </option>
-            }
-          </select>
+          <app-select
+            id="assignee_id"
+            ariaLabel="Penanggung jawab"
+            [options]="assigneeOptions()"
+            formControlName="assignee_id"
+          />
         </div>
       </div>
 
@@ -124,6 +109,7 @@
               class="form-control"
               formControlName="steps_to_reproduce"
               rows="3"
+              appAutogrow
               placeholder="1. Buka halaman&#10;2. Klik tombol&#10;3. Lihat hasilnya"
             ></textarea>
           </div>
@@ -135,6 +121,7 @@
               class="form-control"
               formControlName="expected_result"
               rows="2"
+              appAutogrow
               placeholder="Sistem seharusnya..."
             ></textarea>
           </div>
@@ -146,6 +133,7 @@
               class="form-control"
               formControlName="actual_result"
               rows="2"
+              appAutogrow
               placeholder="Namun yang terjadi..."
             ></textarea>
           </div>

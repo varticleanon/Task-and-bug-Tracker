@@ -28,64 +28,46 @@
     <div class="filters-grid">
       <div>
         <label class="sr-only" for="filter-type">Filter tipe</label>
-        <select
+        <app-select
           id="filter-type"
-          class="form-control"
-          [ngModel]="filterType()"
-          (ngModelChange)="filterType.set($event); onFilterChange()"
-        >
-          <option value="">Semua tipe</option>
-          <option value="TASK">Task</option>
-          <option value="BUG">Bug</option>
-        </select>
+          ariaLabel="Filter tipe"
+          [options]="typeOptions"
+          [value]="filterType()"
+          (valueChange)="setFilterType($event)"
+        />
       </div>
 
       <div>
         <label class="sr-only" for="filter-status">Filter status</label>
-        <select
+        <app-select
           id="filter-status"
-          class="form-control"
-          [ngModel]="filterStatus()"
-          (ngModelChange)="filterStatus.set($event); onFilterChange()"
-        >
-          <option value="">Semua status</option>
-          <option value="TODO">Belum mulai</option>
-          <option value="IN_PROGRESS">Dikerjakan</option>
-          <option value="IN_REVIEW">Ditinjau</option>
-          <option value="BLOCKED">Terhambat</option>
-          <option value="DONE">Selesai</option>
-        </select>
+          ariaLabel="Filter status"
+          [options]="statusOptions"
+          [value]="filterStatus()"
+          (valueChange)="setFilterStatus($event)"
+        />
       </div>
 
       <div>
         <label class="sr-only" for="filter-priority">Filter prioritas</label>
-        <select
+        <app-select
           id="filter-priority"
-          class="form-control"
-          [ngModel]="filterPriority()"
-          (ngModelChange)="filterPriority.set($event); onFilterChange()"
-        >
-          <option value="">Semua prioritas</option>
-          <option value="LOW">Rendah</option>
-          <option value="MEDIUM">Sedang</option>
-          <option value="HIGH">Tinggi</option>
-          <option value="CRITICAL">Kritis</option>
-        </select>
+          ariaLabel="Filter prioritas"
+          [options]="priorityOptions"
+          [value]="filterPriority()"
+          (valueChange)="setFilterPriority($event)"
+        />
       </div>
 
       <div>
         <label class="sr-only" for="filter-assignee">Filter penanggung jawab</label>
-        <select
+        <app-select
           id="filter-assignee"
-          class="form-control"
-          [ngModel]="filterAssigneeId()"
-          (ngModelChange)="filterAssigneeId.set($event); onFilterChange()"
-        >
-          <option value="">Semua PIC</option>
-          @for (member of members(); track member.user_id) {
-            <option [value]="member.user_id">{{ member.name }}</option>
-          }
-        </select>
+          ariaLabel="Filter penanggung jawab"
+          [options]="assigneeOptions()"
+          [value]="filterAssigneeId()"
+          (valueChange)="setFilterAssignee($event)"
+        />
       </div>
 
       <label class="checkbox-label">
@@ -197,17 +179,13 @@
         <div class="pagination-controls">
           <label class="page-size">
             <span>Per halaman</span>
-            <select
-              class="form-control page-size-select"
-              [ngModel]="pageSize()"
-              (ngModelChange)="onPageSizeChange($event)"
-              aria-label="Jumlah item per halaman"
-            >
-              <option [value]="10">10</option>
-              <option [value]="20">20</option>
-              <option [value]="50">50</option>
-              <option [value]="100">100</option>
-            </select>
+            <app-select
+              class="page-size-select"
+              ariaLabel="Jumlah item per halaman"
+              [options]="pageSizeOptions"
+              [value]="pageSize()"
+              (valueChange)="setPageSize($event)"
+            />
           </label>
           <button
             type="button"

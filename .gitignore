@@ -31,3 +31,5 @@ backend/server
 backend/uploads/
 *.log
 *.tmp
+core
+core.*

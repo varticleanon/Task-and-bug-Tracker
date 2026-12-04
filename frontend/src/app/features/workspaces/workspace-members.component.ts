@@ -14,6 +14,7 @@ import { EmptyStateComponent } from '../../shared/components/empty-state/empty-s
 import { ErrorStateComponent } from '../../shared/components/error-state/error-state.component';
 import { IconComponent } from '../../shared/components/icon/icon.component';
 import { StatusChipComponent } from '../../shared/components/status-chip/status-chip.component';
+import { SelectComponent, SelectOption } from '../../shared/components/select/select.component';
 
 @Component({
   selector: 'app-workspace-members',
@@ -25,7 +26,8 @@ import { StatusChipComponent } from '../../shared/components/status-chip/status-
     EmptyStateComponent,
     ErrorStateComponent,
     IconComponent,
-    StatusChipComponent
+    StatusChipComponent,
+    SelectComponent
   ],
   templateUrl: './workspace-members.component.html',
   styleUrls: ['./workspace-members.component.css']
@@ -52,6 +54,12 @@ export class WorkspaceMembersComponent {
   addEmail = '';
   addRole: 'ADMIN' | 'MEMBER' | 'VIEWER' = 'MEMBER';
   editRole: 'ADMIN' | 'MEMBER' | 'VIEWER' = 'MEMBER';
+
+  readonly roleOptions: SelectOption[] = [
+    { value: 'ADMIN', label: 'Admin' },
+    { value: 'MEMBER', label: 'Member' },
+    { value: 'VIEWER', label: 'Viewer' }
+  ];
 
   /**
    * Penanda urutan permintaan daftar anggota, supaya respons workspace lama

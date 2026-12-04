@@ -14,6 +14,15 @@ interface Stage {
   key: string;
   label: string;
   value: number;
+  share: number;
+  tone: string;
+}
+
+interface Kpi {
+  label: string;
+  value: number;
+  note: string;
+  icon: string;
   tone: string;
 }
 
@@ -40,15 +49,60 @@ export class DashboardComponent {
   readonly canWrite = computed(() => this.ws.canWrite() ?? false);
   readonly workspaceName = computed(() => this.ws.currentWorkspace()?.name ?? 'Dashboard Workspace');
 
-  readonly stages = computed<Stage[]>(() => {
+  readonly totalItems = computed(() => {
+    const s = this.summary();
+    return s ? s.tasks + s.bugs : 0;
+  });
+
+  readonly kpis = computed<Kpi[]>(() => {
     const s = this.summary();
     if (!s) return [];
     return [
+      {
+        label: 'Total item',
+        value: s.tasks + s.bugs,
+        note: `${s.tasks} task, ${s.bugs} bug`,
+        icon: 'list',
+        tone: 'neutral'
+      },
+      {
+        label: 'Item terbuka',
+        value: s.total_open,
+        note: 'Belum berstatus selesai',
+        icon: 'progress',
+        tone: 'accent'
+      },
+      {
+        label: 'Dikerjakan',
+        value: s.in_progress,
+        note: 'Sedang dalam pengerjaan',
+        icon: 'task',
+        tone: 'accent'
+      },
+      {
+        label: 'Selesai',
+        value: s.done,
+        note: 'Dari seluruh item workspace',
+        icon: 'check-circle',
+        tone: 'success'
+      }
+    ];
+  });
+
+  readonly stages = computed<Stage[]>(() => {
+    const s = this.summary();
+    if (!s) return [];
+    const raw = [
       { key: 'TODO', label: 'Belum mulai', value: s.todo, tone: 'todo' },
       { key: 'IN_PROGRESS', label: 'Dikerjakan', value: s.in_progress, tone: 'progress' },
       { key: 'IN_REVIEW', label: 'Ditinjau', value: s.in_review ?? 0, tone: 'review' },
       { key: 'DONE', label: 'Selesai', value: s.done, tone: 'done' }
     ];
+    const total = raw.reduce((sum, stage) => sum + stage.value, 0);
+    return raw.map(stage => ({
+      ...stage,
+      share: total > 0 ? Math.round((stage.value / total) * 100) : 0
+    }));
   });
 
   readonly hasAttention = computed(() => {

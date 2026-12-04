@@ -5,6 +5,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"strconv"
 	"strings"
@@ -35,7 +36,18 @@ func generateTempPassword() (string, error) {
 	if _, err := rand.Read(b); err != nil {
 		return "", err
 	}
-	return "Tmp#" + hex.EncodeToString(b), nil
+	// "Tmp#" gives uppercase (T), lowercase (mp), and symbol (#); the hex
+	// payload is checked below and supplemented with a digit if needed.
+	password := "Tmp#" + hex.EncodeToString(b)
+	if err := auth.ValidatePassword(password); err == nil {
+		return password, nil
+	}
+
+	digitBytes := make([]byte, 1)
+	if _, err := rand.Read(digitBytes); err != nil {
+		return "", err
+	}
+	return fmt.Sprintf("Tmp%d#%s", digitBytes[0]%10, hex.EncodeToString(b)), nil
 }
 
 type CreateUserRequest struct {

@@ -25,6 +25,7 @@ type AuthUser struct {
 	GlobalRole         string    `json:"global_role"`
 	IsActive           bool      `json:"is_active"`
 	MustChangePassword bool      `json:"must_change_password"`
+	HasAvatar          bool      `json:"has_avatar"`
 }
 
 func RequireAuth(store *auth.SessionStore, pool *pgxpool.Pool, isProd bool) func(http.Handler) http.Handler {
@@ -48,7 +49,8 @@ func RequireAuth(store *auth.SessionStore, pool *pgxpool.Pool, isProd bool) func
 			}
 
 			query := `
-				SELECT id, email, name, global_role, is_active, must_change_password
+				SELECT id, email, name, global_role, is_active, must_change_password,
+				       COALESCE(avatar_key, '') <> ''
 				FROM users
 				WHERE id = $1
 			`
@@ -56,6 +58,7 @@ func RequireAuth(store *auth.SessionStore, pool *pgxpool.Pool, isProd bool) func
 			err = pool.QueryRow(r.Context(), query, session.UserID).Scan(
 				&user.ID, &user.Email, &user.Name,
 				&user.GlobalRole, &user.IsActive, &user.MustChangePassword,
+				&user.HasAvatar,
 			)
 
 			if err != nil || !user.IsActive {

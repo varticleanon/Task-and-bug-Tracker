@@ -15,6 +15,7 @@ import { EmptyStateComponent } from '../../../shared/components/empty-state/empt
 import { ErrorStateComponent } from '../../../shared/components/error-state/error-state.component';
 import { IconComponent } from '../../../shared/components/icon/icon.component';
 import { StatusChipComponent } from '../../../shared/components/status-chip/status-chip.component';
+import { ViewMode, ViewToggleComponent } from '../../../shared/components/view-toggle/view-toggle.component';
 
 @Component({
   selector: 'app-admin-users',
@@ -26,7 +27,8 @@ import { StatusChipComponent } from '../../../shared/components/status-chip/stat
     EmptyStateComponent,
     ErrorStateComponent,
     IconComponent,
-    StatusChipComponent
+    StatusChipComponent,
+    ViewToggleComponent
   ],
   templateUrl: './users.component.html',
   styleUrls: ['./users.component.css']
@@ -38,6 +40,7 @@ export class UsersComponent {
   readonly currentPage = signal(1);
   readonly totalPages = signal(1);
   readonly searchQuery = signal('');
+  readonly view = signal<ViewMode>(this.readView('tb.view.adminUsers'));
   readonly errorMessage = signal<string | null>(null);
   readonly successMessage = signal<string | null>(null);
   readonly loading = signal<boolean>(true);
@@ -59,6 +62,23 @@ export class UsersComponent {
 
   constructor() {
     this.loadUsers(1);
+  }
+
+  setView(view: ViewMode): void {
+    this.view.set(view);
+    try {
+      localStorage.setItem('tb.view.adminUsers', view);
+    } catch {
+      // Preferensi tampilan hanya berlaku di sesi ini bila storage diblokir.
+    }
+  }
+
+  private readView(key: string): ViewMode {
+    try {
+      return localStorage.getItem(key) === 'card' ? 'card' : 'list';
+    } catch {
+      return 'list';
+    }
   }
 
   loadUsers(page: number): void {

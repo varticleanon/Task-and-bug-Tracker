@@ -36,6 +36,7 @@
       <span class="text-sm text-muted nowrap">
         {{ filtered().length }} workspace
       </span>
+      <app-view-toggle [value]="view()" (valueChange)="setView($event)" />
     </div>
 
     @if (visible().length === 0) {
@@ -53,20 +54,26 @@
         (actionClicked)="openCreateModal()"
       />
     } @else {
-      <ul class="workspace-list">
+      <ul class="workspace-list" [class.workspace-list--cards]="view() === 'card'">
         @for (ws of visible(); track ws.id) {
-          <li class="workspace-row" [class.workspace-row--archived]="ws.archived_at">
-            <div class="workspace-row-main">
+          <li class="workspace-row workspace-card" [class.workspace-row--archived]="ws.archived_at">
+            <button
+              type="button"
+              class="workspace-open-zone workspace-row-main workspace-card-body"
+              [attr.aria-label]="'Buka workspace ' + ws.name"
+              [disabled]="!!ws.archived_at && !canManage()"
+              (click)="selectWorkspace(ws, $event)"
+            >
               <div class="workspace-row-head">
-                <h2 class="workspace-name">{{ ws.name }}</h2>
+                <h2 class="workspace-name" [attr.title]="ws.name">{{ ws.name }}</h2>
                 <span class="workspace-slug mono">{{ ws.slug }}</span>
               </div>
               <p class="workspace-description">
                 {{ ws.description || 'Tidak ada deskripsi workspace.' }}
               </p>
-            </div>
+            </button>
 
-            <div class="workspace-row-side">
+            <div class="workspace-row-side workspace-card-footer">
               <app-chip kind="state" [value]="ws.archived_at ? 'ARCHIVED' : 'ACTIVE'" />
 
               <div class="workspace-actions">
@@ -75,28 +82,50 @@
                   class="btn btn-primary btn-sm"
                   [disabled]="!!ws.archived_at && !canManage()"
                   [title]="ws.archived_at && !canManage() ? 'Workspace terarsip hanya bisa dibaca' : ''"
-                  (click)="selectWorkspace(ws)"
+                  (click)="selectWorkspace(ws, $event)"
                 >
                   Buka
                 </button>
                 @if (canManage()) {
-                  @if (!ws.archived_at) {
+                  <div class="workspace-menu">
                     <button
                       type="button"
-                      class="btn btn-secondary btn-sm"
-                      (click)="confirmArchive(ws)"
+                      class="icon-btn"
+                      aria-label="Opsi workspace"
+                      aria-haspopup="menu"
+                      [attr.aria-expanded]="openMenuId() === ws.id"
+                      (click)="toggleMenu($event, ws.id)"
                     >
-                      Arsip
+                      <app-icon name="gear" [size]="16" />
                     </button>
-                  } @else {
-                    <button
-                      type="button"
-                      class="btn btn-secondary btn-sm"
-                      (click)="restoreWorkspace(ws)"
-                    >
-                      Pulihkan
-                    </button>
-                  }
+                    @if (openMenuId() === ws.id) {
+                      <div
+                        class="workspace-menu-panel"
+                        role="menu"
+                        [attr.aria-label]="'Opsi workspace ' + ws.name"
+                      >
+                        @if (!ws.archived_at) {
+                          <button
+                            type="button"
+                            role="menuitem"
+                            class="workspace-menu-item workspace-menu-item--danger"
+                            (click)="confirmArchive(ws, $event)"
+                          >
+                            Arsipkan workspace
+                          </button>
+                        } @else {
+                          <button
+                            type="button"
+                            role="menuitem"
+                            class="workspace-menu-item"
+                            (click)="restoreWorkspace(ws, $event)"
+                          >
+                            Pulihkan workspace
+                          </button>
+                        }
+                      </div>
+                    }
+                  </div>
                 }
               </div>
             </div>

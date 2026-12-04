@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 const ICON_PATHS: Record<string, string[]> = {
   dashboard: ['M4 4h6v6H4z', 'M14 4h6v6h-6z', 'M4 14h6v6H4z', 'M14 14h6v6h-6z'],
   list: ['M8 6h13', 'M8 12h13', 'M8 18h13', 'M4 6h.01', 'M4 12h.01', 'M4 18h.01'],
+  grid: ['M4 4h7v7H4z', 'M13 4h7v7h-7z', 'M4 13h7v7H4z', 'M13 13h7v7h-7z'],
   task: ['M9.5 12.5l2.5 2.5L20 6', 'M20 13v5.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-13A1.5 1.5 0 0 1 5.5 4H15'],
   bug: [
     'M9.5 8a2.5 2.5 0 0 1 5 0v9a2.5 2.5 0 0 1-5 0z',
@@ -21,6 +22,10 @@ const ICON_PATHS: Record<string, string[]> = {
     'M9.5 10.5a3.5 3.5 0 1 0 0-7a3.5 3.5 0 0 0 0 7',
     'M17.5 14.5a3 3 0 0 1 3.5 3V20',
     'M16 3.2a3.5 3.5 0 0 1 0 6.6'
+  ],
+  gear: [
+    'M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.7 7.7 0 0 0-1.7-1L15 3h-4l-.3 2.3a7.7 7.7 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.7 7.7 0 0 0 1.7 1L11 21h4l.3-2.3a7.7 7.7 0 0 0 1.7-1l2.4 1 2-3.4-2-1.3z',
+    'M12 15a3 3 0 1 0 0-6a3 3 0 0 0 0 6z'
   ],
   settings: [
     'M4 7h8',
@@ -69,6 +74,7 @@ const ICON_PATHS: Record<string, string[]> = {
   moon: ['M20.5 14.8A8.8 8.8 0 0 1 9.2 3.5a8.8 8.8 0 1 0 11.3 11.3z'],
   'chevron-down': ['M6 9.5l6 6 6-6'],
   'chevron-left': ['M14.5 6l-6 6 6 6'],
+  'arrow-left': ['M20 12H5', 'M11 6l-6 6 6 6'],
   'chevron-right': ['M9.5 6l6 6-6 6'],
   upload: ['M12 16V4', 'M8 8l4-4 4 4', 'M4 16v2.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V16'],
   lock: ['M6.5 11h11v9h-11z', 'M9 11V8a3 3 0 0 1 6 0v3'],

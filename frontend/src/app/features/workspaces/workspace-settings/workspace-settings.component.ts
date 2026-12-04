@@ -1,35 +1,26 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import { finalize, timeout } from 'rxjs';
-import { AuthService } from '../../../core/services/auth.service';
 import { WorkspaceService } from '../../../core/services/workspace.service';
 import { workspaceIdStream } from '../../../core/helpers/workspace-route.helper';
-import { DialogComponent } from '../../../shared/components/dialog/dialog.component';
 import { ErrorStateComponent } from '../../../shared/components/error-state/error-state.component';
 import { IconComponent } from '../../../shared/components/icon/icon.component';
+import { AutogrowDirective } from '../../../shared/directives/autogrow.directive';
 
 @Component({
   selector: 'app-workspace-settings',
   standalone: true,
-  imports: [
-    CommonModule,
-    FormsModule,
-    DialogComponent,
-    ErrorStateComponent,
-    IconComponent
-  ],
+  imports: [CommonModule, FormsModule, ErrorStateComponent, IconComponent, AutogrowDirective],
   templateUrl: './workspace-settings.component.html',
   styleUrls: ['./workspace-settings.component.css']
 })
 export class WorkspaceSettingsComponent {
   private readonly route = inject(ActivatedRoute);
-  private readonly router = inject(Router);
   protected readonly ws = inject(WorkspaceService);
-  private readonly auth = inject(AuthService);
 
   readonly workspaceId = signal<string>('');
   readonly name = signal<string>('');
@@ -40,10 +31,8 @@ export class WorkspaceSettingsComponent {
   readonly saving = signal<boolean>(false);
   readonly errorMessage = signal<string | null>(null);
   readonly successMessage = signal<string | null>(null);
-  readonly showArchiveConfirm = signal<boolean>(false);
 
   readonly canManage = this.ws.canManage;
-  readonly isSuperAdmin = computed(() => this.auth.isSuperAdmin);
 
   constructor() {
     workspaceIdStream(this.route, () => this.ws.activeWorkspaceId())
@@ -98,51 +87,6 @@ export class WorkspaceSettingsComponent {
             err?.error?.error?.message || 'Gagal memperbarui workspace.'
           )
       });
-  }
-
-  archive(): void {
-    const wid = this.workspaceId();
-    if (!wid) {
-      this.errorMessage.set('Workspace ID tidak valid.');
-      return;
-    }
-
-    this.ws.archiveWorkspace(wid).subscribe({
-      next: () => {
-        this.ws.currentWorkspace.update(ws =>
-          ws ? { ...ws, archived_at: new Date().toISOString() } : ws
-        );
-        this.showArchiveConfirm.set(false);
-        this.router.navigate(['/app/workspaces']);
-      },
-      error: (err: HttpErrorResponse) => {
-        this.showArchiveConfirm.set(false);
-        this.errorMessage.set(
-          err?.error?.error?.message || 'Gagal mengarsipkan workspace.'
-        );
-      }
-    });
-  }
-
-  restore(): void {
-    const wid = this.workspaceId();
-    if (!wid) {
-      this.errorMessage.set('Workspace ID tidak valid.');
-      return;
-    }
-
-    this.ws.restoreWorkspace(wid).subscribe({
-      next: () => {
-        this.ws.currentWorkspace.update(ws =>
-          ws ? { ...ws, archived_at: null } : ws
-        );
-        this.successMessage.set('Workspace berhasil dipulihkan.');
-      },
-      error: (err: HttpErrorResponse) =>
-        this.errorMessage.set(
-          err?.error?.error?.message || 'Gagal memulihkan workspace.'
-        )
-    });
   }
 
   private loadWorkspace(wid: string): void {

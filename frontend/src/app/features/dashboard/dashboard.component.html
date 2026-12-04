@@ -1,17 +1,17 @@
-<div class="page">
+<div class="page dashboard-page">
   @if (!workspaceId()) {
     <div class="empty-state">
-      <app-icon name="workspace" [size]="48" />
+      <app-icon name="folder" [size]="48" />
       <h2>Workspace tidak dipilih</h2>
       <p>Silakan pilih workspace terlebih dahulu dari daftar workspace.</p>
       <button class="btn btn-primary" (click)="goToWorkspaces()">Kelola Workspace</button>
     </div>
   } @else if (loading()) {
-  <div class="skeleton-rows" aria-busy="true" aria-label="Memuat ringkasan">
-    <div class="skeleton skeleton-row"></div>
-    <div class="skeleton skeleton-row"></div>
-    <div class="skeleton skeleton-row"></div>
-  </div>
+    <div class="skeleton-rows" aria-busy="true" aria-label="Memuat ringkasan">
+      <div class="skeleton skeleton-row"></div>
+      <div class="skeleton skeleton-row"></div>
+      <div class="skeleton skeleton-row"></div>
+    </div>
   } @else {
     @if (error()) {
       <app-error-state
@@ -29,108 +29,167 @@
             (actionClicked)="goToNewItem()"
           />
         } @else {
-          <section class="attention" [class.attention--clear]="!hasAttention()">
-            <div class="attention-head">
-              <h2 class="attention-title">
-                {{ hasAttention() ? 'Perlu perhatian' : 'Tidak ada yang menghambat' }}
-              </h2>
-              <p class="attention-note">
-                {{
-                  hasAttention()
-                    ? 'Item yang menahan progres tim.'
-                    : 'Tidak ada item terhalang atau melewati tenggat.'
-                }}
-              </p>
+          <header class="dashboard-header">
+            <div class="dashboard-heading">
+              <h1>Dashboard</h1>
+              <p class="page-subtitle">Ringkasan pekerjaan workspace Anda.</p>
             </div>
-
-            <div class="attention-body">
-              <button
-                type="button"
-                class="attention-item"
-                [class.attention-item--danger]="s.blocked > 0"
-                (click)="openItems({ status: 'BLOCKED' })"
-              >
-                <span class="attention-icon"><app-icon name="blocked" [size]="18" /></span>
-                <span class="attention-value mono">{{ s.blocked }}</span>
-                <span class="attention-label">Terhambat</span>
+            @if (canWrite()) {
+              <button class="btn btn-primary btn-sm" type="button" (click)="goToNewItem()">
+                <app-icon name="plus" [size]="16" />
+                Buat item baru
               </button>
+            }
+          </header>
 
-              <button
-                type="button"
-                class="attention-item"
-                [class.attention-item--warn]="s.overdue > 0"
-                (click)="openItems({ overdue: 'true' })"
-              >
-                <span class="attention-icon"><app-icon name="clock" [size]="18" /></span>
-                <span class="attention-value mono">{{ s.overdue }}</span>
-                <span class="attention-label">Lewat tenggat</span>
-              </button>
-
-              <button type="button" class="attention-item" (click)="openAssignedToMe()">
-                <span class="attention-icon"><app-icon name="user" [size]="18" /></span>
-                <span class="attention-value mono">{{ s.assigned_to_me }}</span>
-                <span class="attention-label">Ditugaskan ke saya</span>
-              </button>
-            </div>
+          <section class="kpi-grid" aria-label="Ringkasan angka workspace">
+            @for (kpi of kpis(); track kpi.label) {
+              <article class="kpi-card">
+                <div class="kpi-top">
+                  <span class="kpi-label">{{ kpi.label }}</span>
+                  <span [class]="'kpi-icon kpi-icon--' + kpi.tone" aria-hidden="true">
+                    <app-icon [name]="kpi.icon" [size]="18" />
+                  </span>
+                </div>
+                <div class="kpi-value mono">{{ kpi.value }}</div>
+                <p class="kpi-note">{{ kpi.note }}</p>
+              </article>
+            }
           </section>
 
-          <section class="panel">
-            <div class="panel-header">
-              <h2 class="panel-title">Alur pengerjaan</h2>
-              <span class="text-sm text-muted">{{ s.total_open }} item terbuka</span>
-            </div>
-            <div class="panel-body">
-              <div class="pipeline-bar" aria-hidden="true">
-                @for (stage of stages(); track stage.key) {
-                  <span
-                    [class]="'pipeline-segment pipeline-segment--' + stage.tone"
-                    [style.flexGrow]="stage.value"
-                  ></span>
-                }
+          <div class="bento-grid">
+            <section class="dashboard-card flow-card">
+              <header class="card-header">
+                <h2 class="card-title">Alur pengerjaan</h2>
+                <span class="text-sm text-muted">{{ s.total_open }} item terbuka</span>
+              </header>
+              <div class="card-body">
+                <div class="pipeline-bar" aria-hidden="true">
+                  @for (stage of stages(); track stage.key) {
+                    <span
+                      [class]="'pipeline-segment pipeline-segment--' + stage.tone"
+                      [style.flexGrow]="stage.value"
+                    ></span>
+                  }
+                </div>
+
+                <ul class="flow-list">
+                  @for (stage of stages(); track stage.key) {
+                    <li>
+                      <button
+                        type="button"
+                        class="flow-step"
+                        (click)="openItems({ status: stage.key })"
+                      >
+                        <span class="flow-head">
+                          <span class="flow-name">
+                            <span
+                              [class]="'flow-dot flow-dot--' + stage.tone"
+                              aria-hidden="true"
+                            ></span>
+                            {{ stage.label }}
+                          </span>
+                          <span class="flow-count mono">{{ stage.value }}</span>
+                        </span>
+                        <span class="flow-track" aria-hidden="true">
+                          <span
+                            [class]="'flow-fill flow-fill--' + stage.tone"
+                            [style.width.%]="stage.share"
+                          ></span>
+                        </span>
+                      </button>
+                    </li>
+                  }
+                </ul>
               </div>
+            </section>
 
-              <ul class="pipeline-list">
-                @for (stage of stages(); track stage.key) {
-                  <li>
-                    <button
-                      type="button"
-                      class="pipeline-step"
-                      (click)="openItems({ status: stage.key })"
-                    >
-                      <span
-                        [class]="'pipeline-dot pipeline-dot--' + stage.tone"
-                        aria-hidden="true"
-                      ></span>
-                      <span class="pipeline-name">{{ stage.label }}</span>
-                      <span class="pipeline-count mono">{{ stage.value }}</span>
-                    </button>
-                  </li>
-                }
-              </ul>
-            </div>
-          </section>
+            <div class="dashboard-stack">
+              <section class="dashboard-card attention-card" [class.attention-card--clear]="!hasAttention()">
+                <header class="card-header">
+                  <h2 class="card-title">
+                    {{ hasAttention() ? 'Perlu perhatian' : 'Tidak ada yang menghambat' }}
+                  </h2>
+                </header>
+                <p class="card-note">
+                  {{
+                    hasAttention()
+                      ? 'Item yang menahan progres tim.'
+                      : 'Tidak ada item terhalang atau melewati tenggat.'
+                  }}
+                </p>
+                <div class="attention-list">
+                  <button
+                    type="button"
+                    class="attention-row"
+                    [class.attention-row--danger]="s.blocked > 0"
+                    (click)="openItems({ status: 'BLOCKED' })"
+                  >
+                    <span class="attention-icon"><app-icon name="blocked" [size]="18" /></span>
+                    <span class="attention-label">Terhambat</span>
+                    <span class="attention-value mono">{{ s.blocked }}</span>
+                  </button>
 
-          <section class="panel">
-            <div class="panel-header">
-              <h2 class="panel-title">Ikhtisar lain</h2>
+                  <button
+                    type="button"
+                    class="attention-row"
+                    [class.attention-row--warn]="s.overdue > 0"
+                    (click)="openItems({ overdue: 'true' })"
+                  >
+                    <span class="attention-icon"><app-icon name="clock" [size]="18" /></span>
+                    <span class="attention-label">Lewat tenggat</span>
+                    <span class="attention-value mono">{{ s.overdue }}</span>
+                  </button>
+
+                  <button type="button" class="attention-row" (click)="openAssignedToMe()">
+                    <span class="attention-icon"><app-icon name="user" [size]="18" /></span>
+                    <span class="attention-label">Ditugaskan ke saya</span>
+                    <span class="attention-value mono">{{ s.assigned_to_me }}</span>
+                  </button>
+                </div>
+              </section>
+
+              <section class="dashboard-card overview-card">
+                <header class="card-header">
+                  <h2 class="card-title">Ikhtisar lain</h2>
+                </header>
+                <div class="overview-list">
+                  <button
+                    type="button"
+                    class="overview-row"
+                    (click)="openItems({ status: 'TODO' })"
+                  >
+                    <span class="overview-label">Belum mulai</span>
+                    <span class="overview-value mono">{{ s.todo }}</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="overview-row"
+                    (click)="openItems({ status: 'IN_REVIEW' })"
+                  >
+                    <span class="overview-label">Ditinjau</span>
+                    <span class="overview-value mono">{{ s.in_review }}</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="overview-row"
+                    (click)="openItems({ type: 'TASK' })"
+                  >
+                    <span class="overview-label">Task</span>
+                    <span class="overview-value mono">{{ s.tasks }}</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="overview-row"
+                    (click)="openItems({ type: 'BUG' })"
+                  >
+                    <span class="overview-label">Bug</span>
+                    <span class="overview-value mono">{{ s.bugs }}</span>
+                  </button>
+                </div>
+              </section>
             </div>
-            <div class="panel-body">
-              <dl class="metrics">
-                <div class="metric">
-                  <dt class="metric-label">Task</dt>
-                  <dd class="metric-value mono">{{ s.tasks }}</dd>
-                </div>
-                <div class="metric">
-                  <dt class="metric-label">Bug</dt>
-                  <dd class="metric-value mono">{{ s.bugs }}</dd>
-                </div>
-                <div class="metric">
-                  <dt class="metric-label">Total item</dt>
-                  <dd class="metric-value mono">{{ s.tasks + s.bugs }}</dd>
-                </div>
-              </dl>
-            </div>
-          </section>
+          </div>
         }
       }
     }

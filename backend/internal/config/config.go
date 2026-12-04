@@ -4,6 +4,7 @@ import (
 	"errors"
 	"os"
 	"strconv"
+	"strings"
 	"time"
 )
 
@@ -13,7 +14,9 @@ type Config struct {
 	DatabaseURL     string
 	CSRFSecret      string
 	CSRFHMACSecret  string
-	UploadDir       string
+	RecaptchaSecret    string
+	RecaptchaHostnames string
+	UploadDir          string
 	UploadMaxBytes  int64
 	ReadTimeout     time.Duration
 	WriteTimeout    time.Duration
@@ -71,13 +74,27 @@ func Load() (*Config, error) {
 		maxBytes = 5242880 // Default 5 MiB (SSOT §5.5)
 	}
 
+	recaptchaSecret := strings.TrimSpace(os.Getenv("RECAPTCHA_SECRET"))
+	if recaptchaFile := strings.TrimSpace(os.Getenv("RECAPTCHA_SECRET_FILE")); recaptchaFile != "" {
+		if b, err := os.ReadFile(recaptchaFile); err == nil {
+			recaptchaSecret = strings.TrimSpace(string(b))
+		}
+	}
+
+	// Flag mati sementara. Handler melewati verifikasi bila secret kosong.
+	if enabled := strings.TrimSpace(os.Getenv("RECAPTCHA_ENABLED")); enabled == "0" || strings.EqualFold(enabled, "false") {
+		recaptchaSecret = ""
+	}
+
 	cfg := &Config{
 		AppEnv:          appEnv,
 		HTTPAddr:        httpAddr,
 		DatabaseURL:     dbURL,
 		CSRFSecret:      csrfSecret,
 		CSRFHMACSecret:  csrfSecret,
-		UploadDir:       uploadDir,
+		RecaptchaSecret:    recaptchaSecret,
+		RecaptchaHostnames: strings.TrimSpace(os.Getenv("RECAPTCHA_HOSTNAMES")),
+		UploadDir:          uploadDir,
 		UploadMaxBytes:  maxBytes,
 		ReadTimeout:     15 * time.Second,
 		WriteTimeout:    15 * time.Second,

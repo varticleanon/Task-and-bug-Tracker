@@ -4,10 +4,13 @@
       <h1>Manajemen workspace</h1>
       <p class="page-subtitle">Kelola seluruh workspace yang ada di aplikasi</p>
     </div>
-    <button type="button" class="btn btn-primary" (click)="openCreateModal()">
-      <app-icon name="plus" [size]="16" />
-      Buat workspace
-    </button>
+    <div class="row">
+      <app-view-toggle [value]="view()" (valueChange)="setView($event)" />
+      <button type="button" class="btn btn-primary" (click)="openCreateModal()">
+        <app-icon name="plus" [size]="16" />
+        Buat workspace
+      </button>
+    </div>
   </div>
 
   @if (errorMessage(); as message) {
@@ -28,6 +31,39 @@
       (actionClicked)="openCreateModal()"
     />
   } @else {
+    @if (view() === 'card') {
+      <div class="admin-workspace-cards">
+        @for (ws of workspaces(); track ws.id) {
+          <article class="admin-workspace-card">
+            <div class="admin-workspace-card-head">
+              <h2>{{ ws.name }}</h2>
+              <span class="chip" [class.chip--accent]="!ws.archived_at" [class.chip--quiet]="ws.archived_at">
+                {{ ws.archived_at ? 'Terarsip' : 'Aktif' }}
+              </span>
+            </div>
+            <p class="mono text-sm text-muted">{{ ws.slug }}</p>
+            <p class="text-sm cell-muted">{{ ws.description || 'Tidak ada deskripsi.' }}</p>
+            <p class="text-xs text-muted">Dibuat {{ ws.created_at | date: 'dd MMM yyyy' }}</p>
+            <div class="admin-workspace-card-actions">
+              <button type="button" class="btn btn-secondary btn-sm" (click)="openWorkspace(ws)">
+                Buka
+              </button>
+              @if (ws.archived_at) {
+                <button type="button" class="btn btn-quiet btn-sm" (click)="restoreWorkspace(ws)">
+                  Pulihkan
+                </button>
+              } @else {
+                <button type="button" class="btn btn-danger btn-sm" (click)="confirmArchive(ws)">
+                  Arsip
+                </button>
+              }
+            </div>
+          </article>
+        }
+      </div>
+    }
+
+    @if (view() === 'list') {
     <div class="table-wrap">
       <div class="table-scroll">
         <table class="data-table">
@@ -89,6 +125,7 @@
         </table>
       </div>
     </div>
+    }
   }
 
   @if (showCreateModal()) {

@@ -5,6 +5,7 @@ export interface User {
   global_role: 'SUPER_ADMIN' | 'USER';
   is_active: boolean;
   must_change_password: boolean;
+  has_avatar?: boolean;
   created_at?: string;
   updated_at?: string;
 }

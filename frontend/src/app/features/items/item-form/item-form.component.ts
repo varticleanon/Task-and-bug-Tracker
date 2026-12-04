@@ -2,18 +2,20 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { combineLatest, finalize } from 'rxjs';
+import { combineLatest, finalize, startWith } from 'rxjs';
 import { WorkItemService, CreateItemPayload, UpdateItemPayload } from '../../../core/api/work-item.service';
 import { WorkItem } from '../../../core/models/item.model';
 import { WorkspaceMember } from '../../../core/models/workspace.model';
 import { WorkspaceService } from '../../../core/services/workspace.service';
 import { workspaceIdStream } from '../../../core/helpers/workspace-route.helper';
 import { IconComponent } from '../../../shared/components/icon/icon.component';
+import { SelectComponent, SelectOption } from '../../../shared/components/select/select.component';
+import { AutogrowDirective } from '../../../shared/directives/autogrow.directive';
 
 @Component({
   selector: 'app-item-form',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, IconComponent],
+  imports: [ReactiveFormsModule, RouterLink, IconComponent, SelectComponent, AutogrowDirective],
   templateUrl: './item-form.component.html',
   styleUrls: ['./item-form.component.css']
 })
@@ -30,12 +32,41 @@ export class ItemFormComponent {
   readonly itemVersion = signal<number>(1);
 
   readonly members = signal<WorkspaceMember[]>([]);
+
+  readonly typeOptions: SelectOption[] = [
+    { value: 'TASK', label: 'Task' },
+    { value: 'BUG', label: 'Bug' }
+  ];
+
+  readonly priorityOptions: SelectOption[] = [
+    { value: 'LOW', label: 'Rendah' },
+    { value: 'MEDIUM', label: 'Sedang' },
+    { value: 'HIGH', label: 'Tinggi' },
+    { value: 'CRITICAL', label: 'Kritis' }
+  ];
+
+  readonly statusOptions: SelectOption[] = [
+    { value: 'TODO', label: 'Belum mulai' },
+    { value: 'IN_PROGRESS', label: 'Dikerjakan' },
+    { value: 'IN_REVIEW', label: 'Ditinjau' },
+    { value: 'BLOCKED', label: 'Terhambat' },
+    { value: 'DONE', label: 'Selesai' }
+  ];
+
+  readonly assigneeOptions = computed<SelectOption[]>(() => [
+    { value: null, label: 'Belum ditugaskan' },
+    ...this.members().map(member => ({
+      value: member.user_id,
+      label: `${member.name} (${member.email})`
+    }))
+  ]);
+
   readonly loading = signal<boolean>(false);
   readonly submitting = signal<boolean>(false);
   readonly errorMessage = signal<string | null>(null);
   readonly versionConflict = signal<boolean>(false);
 
-  readonly isBug = computed(() => this.itemForm?.get('type')?.value === 'BUG');
+  readonly isBug = signal(false);
 
   readonly itemForm: FormGroup = this.fb.group({
     type: ['TASK', [Validators.required]],
@@ -54,6 +85,14 @@ export class ItemFormComponent {
   private loadedKey = '';
 
   constructor() {
+    this.itemForm
+      .get('type')!
+      .valueChanges.pipe(
+        startWith(this.itemForm.get('type')!.value),
+        takeUntilDestroyed()
+      )
+      .subscribe(value => this.isBug.set(value === 'BUG'));
+
     combineLatest([
       workspaceIdStream(this.route, () => this.ws.activeWorkspaceId()),
       this.route.paramMap

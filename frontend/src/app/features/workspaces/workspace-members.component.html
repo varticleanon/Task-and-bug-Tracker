@@ -1,4 +1,4 @@
-<div class="page page--narrow">
+<div class="page">
   @if (!workspaceId()) {
     <div class="empty-state">
       <app-icon name="workspace" [size]="48" />
@@ -85,7 +85,7 @@
                         </button>
                         <button
                           type="button"
-                          class="btn btn-quiet btn-sm"
+                          class="btn btn-danger btn-sm"
                           (click)="confirmRemoval(member)"
                           [disabled]="isSelf(member)"
                         >
@@ -122,11 +122,7 @@
 
         <div class="form-group">
           <label class="form-label" for="add-role">Peran</label>
-          <select id="add-role" class="form-control" [(ngModel)]="addRole">
-            <option value="MEMBER">Member</option>
-            <option value="ADMIN">Admin</option>
-            <option value="VIEWER">Viewer</option>
-          </select>
+          <app-select id="add-role" ariaLabel="Peran" [options]="roleOptions" [(ngModel)]="addRole" />
         </div>
 
         <div dialogFooter>
@@ -155,11 +151,7 @@
       >
         <div class="form-group">
           <label class="form-label" for="edit-role">Peran</label>
-          <select id="edit-role" class="form-control" [(ngModel)]="editRole">
-            <option value="ADMIN">Admin</option>
-            <option value="MEMBER">Member</option>
-            <option value="VIEWER">Viewer</option>
-          </select>
+          <app-select id="edit-role" ariaLabel="Peran" [options]="roleOptions" [(ngModel)]="editRole" />
         </div>
         <p class="form-hint mt-4">
           Perubahan peran langsung berlaku pada permintaan berikutnya.

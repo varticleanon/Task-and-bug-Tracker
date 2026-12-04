@@ -28,6 +28,7 @@ import {
 import { IconComponent } from '../components/icon/icon.component';
 import { EmptyStateComponent } from '../components/empty-state/empty-state.component';
 import { AccountMenuComponent } from '../components/account-menu/account-menu.component';
+import { SelectComponent, SelectOption } from '../components/select/select.component';
 
 @Component({
   selector: 'app-workspace-layout',
@@ -38,16 +39,28 @@ import { AccountMenuComponent } from '../components/account-menu/account-menu.co
     RouterLinkActive,
     IconComponent,
     EmptyStateComponent,
-    AccountMenuComponent
+    AccountMenuComponent,
+    SelectComponent
   ],
   template: `
     <div class="app-shell app-shell--workspace">
       <aside class="sidebar" [class.collapsed]="collapsed()" [class.open]="menuOpen()">
         <div class="sidebar-head">
-          <a routerLink="/app/workspaces" class="sidebar-brand">
+          <div class="sidebar-brand">
             <img class="brand-logo" src="logo.svg" alt="" width="28" height="28" />
             <span class="brand-name truncate" [class.sr-only]="collapsed()">Task &amp; Bug Tracker</span>
-          </a>
+          </div>
+          <button
+            class="sidebar-collapse-btn"
+            type="button"
+            aria-controls="sidebar-nav"
+            [attr.aria-expanded]="!collapsed()"
+            [attr.aria-label]="collapsed() ? 'Buka sidebar' : 'Tutup sidebar'"
+            [attr.title]="collapsed() ? 'Buka sidebar' : 'Tutup sidebar'"
+            (click)="toggleCollapsed()"
+          >
+            <app-icon [name]="collapsed() ? 'chevron-right' : 'menu'" [size]="18" />
+          </button>
           <button
             class="sidebar-close"
             type="button"
@@ -60,6 +73,7 @@ import { AccountMenuComponent } from '../components/account-menu/account-menu.co
 
         <div class="sidebar-scroll">
           <nav id="sidebar-nav" class="sidebar-nav" aria-label="Navigasi workspace">
+            <p class="sidebar-group-label" [class.sr-only]="collapsed()">Workspace</p>
             <a
               class="sidebar-link"
               [routerLink]="['/app/w', workspaceId(), 'dashboard']"
@@ -77,25 +91,8 @@ import { AccountMenuComponent } from '../components/account-menu/account-menu.co
               <span class="link-icon"><app-icon name="list" [size]="18" /></span>
               <span [class.sr-only]="collapsed()">Semua Item</span>
             </a>
-            <a
-              class="sidebar-link"
-              [class.active]="isItemsActive('TASK')"
-              [routerLink]="['/app/w', workspaceId(), 'items']"
-              [queryParams]="{ type: 'TASK' }"
-            >
-              <span class="link-icon"><app-icon name="task" [size]="18" /></span>
-              <span [class.sr-only]="collapsed()">Task</span>
-            </a>
-            <a
-              class="sidebar-link"
-              [class.active]="isItemsActive('BUG')"
-              [routerLink]="['/app/w', workspaceId(), 'items']"
-              [queryParams]="{ type: 'BUG' }"
-            >
-              <span class="link-icon"><app-icon name="bug" [size]="18" /></span>
-              <span [class.sr-only]="collapsed()">Bug</span>
-            </a>
             @if (ws.canManage()) {
+              <p class="sidebar-group-label" [class.sr-only]="collapsed()">Pengelolaan</p>
               <a
                 class="sidebar-link"
                 [routerLink]="['/app/w', workspaceId(), 'members']"
@@ -116,20 +113,19 @@ import { AccountMenuComponent } from '../components/account-menu/account-menu.co
           </nav>
         </div>
 
+        <div class="sidebar-footer">
+          <button
+            class="sidebar-back"
+            type="button"
+            title="Kembali ke menu"
+            [attr.aria-label]="'Kembali ke menu'"
+            (click)="backToWorkspaces()"
+          >
+            <span class="link-icon"><app-icon name="arrow-left" [size]="18" /></span>
+            <span [class.sr-only]="collapsed()">Kembali ke menu</span>
+          </button>
+        </div>
       </aside>
-
-      <button
-        class="sidebar-toggle"
-        type="button"
-        [class.collapsed]="collapsed()"
-        aria-controls="sidebar-nav"
-        [attr.aria-expanded]="!collapsed()"
-        [attr.aria-label]="collapsed() ? 'Buka sidebar' : 'Tutup sidebar'"
-        [attr.title]="collapsed() ? 'Buka sidebar' : 'Tutup sidebar'"
-        (click)="toggleCollapsed()"
-      >
-        <app-icon [name]="collapsed() ? 'chevron-right' : 'chevron-left'" [size]="18" />
-      </button>
 
       @if (menuOpen()) {
         <button
@@ -166,27 +162,22 @@ import { AccountMenuComponent } from '../components/account-menu/account-menu.co
           }
 
           <div class="topbar-title">
+            <span class="topbar-breadcrumb">
+              <span class="topbar-crumb truncate">{{ workspaceName() }}</span>
+              <span class="topbar-sep" aria-hidden="true">/</span>
+              <span class="topbar-crumb-current">{{ pageTitle() }}</span>
+            </span>
             <label class="sr-only" for="workspace-switcher">Pilih workspace</label>
-            <select
+            <app-select
               id="workspace-switcher"
               class="workspace-switch"
-              aria-label="Pilih workspace"
+              ariaLabel="Pilih workspace"
+              [options]="workspaceSelectOptions()"
               [value]="workspaceId()"
-              [disabled]="!canSwitchWorkspace()"
-              [title]="
-                canSwitchWorkspace()
-                  ? 'Ganti workspace'
-                  : 'Ganti workspace tersedia dari dashboard workspace'
-              "
-              (change)="switchWorkspace($event)"
-            >
-              <option value="">
-                {{ workspaceOptions().length ? '-- Pilih workspace --' : '-- Belum ada workspace --' }}
-              </option>
-              @for (opt of workspaceOptions(); track opt.id) {
-                <option [value]="opt.id">{{ opt.name }}</option>
-              }
-            </select>
+              [placeholder]="workspacePlaceholder()"
+              title="Ganti workspace"
+              (valueChange)="switchWorkspace($event)"
+            />
           </div>
 
           <div class="topbar-actions">
@@ -212,21 +203,19 @@ import { AccountMenuComponent } from '../components/account-menu/account-menu.co
         }
 
         <main #content>
-          <div class="content-surface">
-            @if (ws.contextError(); as error) {
-              <div class="page">
-                <app-empty-state
-                  icon="alert"
-                  title="Tidak dapat mengakses workspace"
-                  [description]="error"
-                  actionLabel="Kembali ke daftar workspace"
-                  (actionClicked)="backToWorkspaces()"
-                />
-              </div>
-            } @else {
-              <router-outlet />
-            }
-          </div>
+          @if (ws.contextError(); as error) {
+            <div class="page">
+              <app-empty-state
+                icon="alert"
+                title="Tidak dapat mengakses workspace"
+                [description]="error"
+                actionLabel="Kembali ke daftar workspace"
+                (actionClicked)="backToWorkspaces()"
+              />
+            </div>
+          } @else {
+            <router-outlet />
+          }
         </main>
       </div>
     </div>
@@ -234,30 +223,13 @@ import { AccountMenuComponent } from '../components/account-menu/account-menu.co
   styles: `
     /*
      * Workspace switcher ada di topbar, bukan di sidebar, sesuai SSOT 8.
-     * Bentuknya memakai pola form control yang sama dengan input lain supaya
-     * konsisten dan tetap punya tinggi sentuh yang nyaman.
+     * Tampilannya memakai app-select agar konsisten dengan filter dan form.
      */
     .workspace-switch {
-      font-size: 0.9375rem;
+      font-size: 0.8125rem;
       font-weight: 600;
       color: var(--ink);
-      min-height: 38px;
-      max-width: 260px;
-      padding: 0 var(--space-4);
-      border: 1px solid var(--line-strong);
-      border-radius: var(--radius-sm);
-      background: var(--surface);
-      cursor: pointer;
-    }
-
-    .workspace-switch:hover:not(:disabled) {
-      border-color: var(--ink-3);
-    }
-
-    .workspace-switch:disabled {
-      background: var(--surface-3);
-      color: var(--ink-3);
-      cursor: not-allowed;
+      max-width: 220px;
     }
 
     /* Di bawah 720px switcher workspace mengambil sisa ruang yang ada. */
@@ -265,7 +237,21 @@ import { AccountMenuComponent } from '../components/account-menu/account-menu.co
       .workspace-switch {
         max-width: none;
         flex: 1;
-        min-width: 0;
+      }
+    }
+
+    /*
+     * Di ponsel breadcrumb disembunyikan supaya selector workspace tidak
+     * terdesak sampai hilang. Selector tetap punya lebar minimal yang bisa
+     * dibaca dan diketuk.
+     */
+    @media (max-width: 560px) {
+      .topbar-breadcrumb {
+        display: none;
+      }
+
+      .workspace-switch {
+        min-width: 140px;
       }
     }
 
@@ -297,17 +283,39 @@ export class WorkspaceLayoutComponent implements AfterViewInit {
    */
   readonly collapsed = signal(false);
 
-  /**
-   * Ganti workspace hanya boleh dari dashboard workspace.
-   *
-   * Alasan: dari halaman lain (item, anggota, pengaturan) perpindahan
-   * workspace melempar konteks halaman, jadi pengguna tiba di dashboard
-   * tanpa tahu halaman mana yang sedang dikerjakan. Switcher tetap terlihat
-   * dan terbaca, tapi tidak bisa dipakai.
-   */
-  readonly canSwitchWorkspace = computed<boolean>(() => {
-    const path = this.currentUrl().split('?')[0];
-    return path.endsWith('/dashboard');
+  protected readonly workspaceName = computed(
+    () => this.ws.currentWorkspace()?.name ?? 'Workspace'
+  );
+
+  protected readonly workspacePlaceholder = computed(() =>
+    this.workspaceOptions().length
+      ? '-- Pilih workspace --'
+      : '-- Belum ada workspace --'
+  );
+
+  protected readonly workspaceSelectOptions = computed<SelectOption[]>(() => [
+    { value: '', label: this.workspacePlaceholder() },
+    ...this.workspaceOptions().map(workspace => ({
+      value: workspace.id,
+      label: workspace.name
+    }))
+  ]);
+
+  protected readonly pageTitle = computed(() => {
+    const [path, query = ''] = this.currentUrl().split('?');
+    if (path.endsWith('/dashboard')) return 'Dashboard';
+    if (/\/items\/[^/]+\/edit/.test(path)) return 'Edit Item';
+    if (path.endsWith('/items/new')) return 'Item Baru';
+    if (path.endsWith('/items')) {
+      const type = new URLSearchParams(query).get('type');
+      if (type === 'TASK') return 'Task';
+      if (type === 'BUG') return 'Bug';
+      return 'Semua Item';
+    }
+    if (/\/items\/[^/]+/.test(path)) return 'Detail Item';
+    if (path.endsWith('/members')) return 'Anggota';
+    if (path.endsWith('/settings')) return 'Pengaturan';
+    return 'Workspace';
   });
 
   constructor() {
@@ -419,8 +427,8 @@ export class WorkspaceLayoutComponent implements AfterViewInit {
     });
   }
 
-  switchWorkspace(event: Event): void {
-    const id = (event.target as HTMLSelectElement).value;
+  switchWorkspace(value: string | number | null): void {
+    const id = String(value ?? '');
     if (!id || id === this.workspaceId()) return;
 
     // currentRole dihitung dari workspaceMembers. Muat ulang konteks lewat

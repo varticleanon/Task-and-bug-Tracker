@@ -22,6 +22,7 @@
       (keyup.enter)="onSearchEnter()"
     />
     <button type="button" class="btn btn-secondary" (click)="onSearchEnter()">Cari</button>
+    <app-view-toggle [value]="view()" (valueChange)="setView($event)" />
   </section>
 
   @if (errorMessage(); as message) {
@@ -44,6 +45,40 @@
       description="Coba ubah kata kunci pencarian Anda."
     />
   } @else {
+    @if (view() === 'card') {
+      <div class="user-cards">
+        @for (user of users(); track user.id) {
+          <article class="user-card">
+            <div class="user-card-head">
+              <span class="user-card-avatar" aria-hidden="true">
+                {{ user.name.charAt(0).toUpperCase() }}
+              </span>
+              <div class="user-card-title">
+                <h2>{{ user.name }}</h2>
+                <p class="text-sm text-muted">{{ user.email }}</p>
+              </div>
+            </div>
+            <div class="user-card-meta">
+              <app-chip kind="role" [value]="user.global_role" />
+              <app-chip kind="state" [value]="user.is_active ? 'ACTIVE' : 'INACTIVE'" />
+            </div>
+            <p class="text-sm text-muted">
+              Ganti password: {{ user.must_change_password ? 'Wajib' : 'Tidak' }}
+            </p>
+            <div class="user-card-actions">
+              <button type="button" class="btn btn-secondary btn-sm" (click)="openEditModal(user)">
+                Edit
+              </button>
+              <button type="button" class="btn btn-quiet btn-sm" (click)="confirmResetPassword(user)">
+                Reset password
+              </button>
+            </div>
+          </article>
+        }
+      </div>
+    }
+
+    @if (view() === 'list') {
     <div class="table-wrap">
       <div class="table-scroll">
         <table class="data-table">
@@ -121,6 +156,7 @@
         </div>
       }
     </div>
+    }
   }
 
   @if (showCreateModal()) {

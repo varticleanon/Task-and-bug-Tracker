@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"unicode"
 
 	"golang.org/x/crypto/argon2"
 )
@@ -42,6 +43,36 @@ const (
 
 func NormalizeEmail(email string) string {
 	return strings.ToLower(strings.TrimSpace(email))
+}
+
+// ValidatePassword enforces password policy: 8-128 Unicode characters,
+// including at least one uppercase letter, one lowercase letter, one digit,
+// and one symbol.
+func ValidatePassword(password string) error {
+	runeCount := len([]rune(password))
+	if runeCount < 8 || runeCount > 128 {
+		return errors.New("password must be 8-128 characters")
+	}
+
+	var hasUpper, hasLower, hasDigit, hasSymbol bool
+	for _, c := range password {
+		switch {
+		case unicode.IsUpper(c):
+			hasUpper = true
+		case unicode.IsLower(c):
+			hasLower = true
+		case unicode.IsDigit(c):
+			hasDigit = true
+		default:
+			hasSymbol = true
+		}
+	}
+
+	if !hasUpper || !hasLower || !hasDigit || !hasSymbol {
+		return errors.New("password must include uppercase, lowercase, number, and symbol")
+	}
+
+	return nil
 }
 
 // HashPassword menerima 1 argumen (password) atau 2 argumen (password, Argon2Params)

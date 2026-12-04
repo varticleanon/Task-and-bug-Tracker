@@ -138,7 +138,8 @@ Dilarang menggandakan business logic otorisasi di frontend dan backend; frontend
 
 ### Login-only authentication
 - Login dengan **email + password**, email case-insensitive dan dinormalisasi menjadi huruf kecil di server.
-- Password minimum 12 karakter, maksimum 128 karakter Unicode, hash memakai **Argon2id** beserta salt unik per akun; parameter minimal sesuai OWASP (`m >= 19 MiB`, `t >= 2`, `p >= 1`) dan benchmark pada host target.
+- Password minimum 8 karakter, maksimum 128 karakter Unicode, wajib memuat huruf besar, huruf kecil, angka, dan simbol; hash memakai **Argon2id** beserta salt unik per akun; parameter minimal sesuai OWASP (`m >= 19 MiB`, `t >= 2`, `p >= 1`) dan benchmark pada host target.
+- Login dan ganti password diverifikasi dengan Google reCAPTCHA v2 (checkbox) di server sebelum kredensial diperiksa; token `g-recaptcha-response` sekali pakai dan divalidasi lewat `siteverify` dengan secret hanya di server.
 - HTTP-only opaque server-side session: token CSPRNG 32 byte, berupa `{sessionId}.{verifier}`; server menyimpan **SHA-256 dari verifier acak**, bukan verifier mentah; gunakan perbandingan konstan-waktu.
 - Session idle expiry 24 jam, absolute expiry 7 hari; tiap aktivitas dapat memperpanjang idle expiry tetapi **tidak** melebihi absolute expiry. Logout mencabut session di DB. Change/reset password membatalkan session lama dan menerbitkan session baru untuk user yang mengganti passwordnya sendiri.
 - Production cookie: `__Host-sid`, `Secure`, `HttpOnly`, `SameSite=Lax`, `Path=/`, tanpa `Domain`. Local HTTP dev MAY menggunakan nama cookie berbeda dengan `Secure=false`; jangan pernah menurunkan pengaturan production.

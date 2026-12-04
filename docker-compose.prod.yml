@@ -33,6 +33,9 @@ services:
       UPLOAD_DIR: /var/lib/task-bug-tracker/attachments
       UPLOAD_MAX_BYTES: 5242880
       CSRF_HMAC_SECRET_FILE: /run/secrets/csrf_secret
+      RECAPTCHA_ENABLED: ${RECAPTCHA_ENABLED:-true}
+      RECAPTCHA_SECRET: ${RECAPTCHA_SECRET:-}
+      RECAPTCHA_HOSTNAMES: ${RECAPTCHA_HOSTNAMES:-taskbugtracker.skyxserver.online}
       SUPERADMIN_EMAIL: admin@example.com
       SUPERADMIN_NAME: "System Administrator"
       SUPERADMIN_PASSWORD_FILE: /run/secrets/superadmin_password

@@ -91,8 +91,8 @@ func RunBootstrap(ctx context.Context, pool *pgxpool.Pool, cfg BootstrapConfig) 
 		return errors.New("superadmin email cannot be empty")
 	}
 
-	if len(cfg.Password) < 12 || len(cfg.Password) > 128 {
-		return errors.New("superadmin password must be between 12 and 128 characters")
+	if err := auth.ValidatePassword(cfg.Password); err != nil {
+		return fmt.Errorf("invalid superadmin password: %w", err)
 	}
 
 	tx, err := pool.Begin(ctx)

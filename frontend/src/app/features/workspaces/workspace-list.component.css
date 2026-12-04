@@ -138,3 +138,213 @@
     flex: 1;
   }
 }
+
+/* Mode kartu: satu kartu per workspace untuk dipindai visual. */
+.workspace-list--cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  align-items: stretch;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  background: transparent;
+  border: none;
+}
+
+.workspace-list--cards .workspace-row {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-3);
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-top: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+/*
+ * Rantai flex card dibuat eksplisit: grid item -> body (flex: 1) -> footer
+ * (margin-top: auto). Panjang judul atau deskripsi tidak boleh mengubah posisi
+ * footer karena area atas selalu mengambil sisa ruang.
+ */
+.workspace-list--cards .workspace-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.workspace-list--cards .workspace-card-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 5.5rem;
+}
+
+.workspace-list--cards .workspace-card-footer {
+  align-self: stretch;
+  flex: 0 0 auto;
+  margin-top: auto;
+}
+
+.workspace-list--cards .workspace-actions {
+  margin-left: auto;
+}
+
+.workspace-list--cards .workspace-row:first-child {
+  border-top: 1px solid var(--line);
+}
+
+.workspace-list--cards .workspace-row--archived {
+  background: var(--surface-2);
+}
+
+/* Area atas mengambil sisa ruang supaya footer selalu turun ke bawah. */
+.workspace-list--cards .workspace-row-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 5.5rem;
+}
+
+/* Nama dipotong dengan ellipsis agar slug tidak turun ke baris berikutnya. */
+.workspace-list--cards .workspace-row-head {
+  flex-wrap: nowrap;
+  align-items: center;
+  min-width: 0;
+}
+
+.workspace-list--cards .workspace-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.workspace-list--cards .workspace-slug {
+  flex: 0 0 auto;
+  max-width: 45%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.workspace-list--cards .workspace-description {
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Badge status dan tombol aksi selalu menempel rata di bawah card. */
+.workspace-list--cards .workspace-row-side {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  margin-top: auto;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line);
+}
+
+/* Seluruh area identitas workspace bisa diklik untuk membuka workspace. */
+.workspace-open-zone {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.workspace-open-zone:hover .workspace-name {
+  color: var(--accent-text);
+}
+
+.workspace-open-zone:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.workspace-open-zone:disabled:hover .workspace-name {
+  color: inherit;
+}
+
+/* Menu opsi workspace: Arsipkan atau Pulihkan. */
+.workspace-menu {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.workspace-menu-panel {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + var(--space-1));
+  z-index: 80;
+  min-width: 200px;
+  padding: var(--space-1);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-pop);
+}
+
+.workspace-menu-item {
+  display: block;
+  width: 100%;
+  min-height: 38px;
+  padding: var(--space-2) var(--space-3);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.workspace-menu-item:hover {
+  background: var(--surface-3);
+  color: var(--ink);
+}
+
+.workspace-menu-item--danger {
+  color: var(--danger-text);
+}
+
+.workspace-menu-item--danger:hover {
+  background: var(--danger-soft);
+  color: var(--danger-text);
+}
+
+@media (pointer: coarse) {
+  .workspace-menu-item {
+    min-height: 44px;
+  }
+}
+
+/* Mode list: menu dibuka ke bawah supaya baris pertama tidak tertutup topbar. */
+.workspace-list:not(.workspace-list--cards) {
+  overflow: visible;
+}
+
+.workspace-list:not(.workspace-list--cards) .workspace-menu-panel {
+  top: calc(100% + var(--space-1));
+  bottom: auto;
+}

@@ -9,6 +9,7 @@ import { DialogComponent } from '../../../shared/components/dialog/dialog.compon
 import { EmptyStateComponent } from '../../../shared/components/empty-state/empty-state.component';
 import { ErrorStateComponent } from '../../../shared/components/error-state/error-state.component';
 import { IconComponent } from '../../../shared/components/icon/icon.component';
+import { ViewMode, ViewToggleComponent } from '../../../shared/components/view-toggle/view-toggle.component';
 
 @Component({
   selector: 'app-admin-workspaces',
@@ -19,7 +20,8 @@ import { IconComponent } from '../../../shared/components/icon/icon.component';
     DialogComponent,
     EmptyStateComponent,
     ErrorStateComponent,
-    IconComponent
+    IconComponent,
+    ViewToggleComponent
   ],
   templateUrl: './admin-workspaces.component.html',
   styleUrls: ['./admin-workspaces.component.css']
@@ -31,6 +33,7 @@ export class AdminWorkspacesComponent {
   readonly workspaces = signal<Workspace[]>([]);
   readonly loading = signal<boolean>(true);
   readonly errorMessage = signal<string | null>(null);
+  readonly view = signal<ViewMode>(this.readView('tb.view.adminWorkspaces'));
 
   readonly showCreateModal = signal(false);
   readonly pendingArchive = signal<Workspace | null>(null);
@@ -42,6 +45,23 @@ export class AdminWorkspacesComponent {
 
   constructor() {
     this.loadWorkspaces();
+  }
+
+  setView(view: ViewMode): void {
+    this.view.set(view);
+    try {
+      localStorage.setItem('tb.view.adminWorkspaces', view);
+    } catch {
+      // Preferensi tampilan hanya berlaku di sesi ini bila storage diblokir.
+    }
+  }
+
+  private readView(key: string): ViewMode {
+    try {
+      return localStorage.getItem(key) === 'card' ? 'card' : 'list';
+    } catch {
+      return 'list';
+    }
   }
 
   loadWorkspaces(): void {

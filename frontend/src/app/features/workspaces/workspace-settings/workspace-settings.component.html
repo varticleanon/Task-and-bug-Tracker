@@ -70,6 +70,7 @@
             id="settings-description"
             class="form-control"
             rows="4"
+            appAutogrow
             [(ngModel)]="description"
             maxlength="500"
             [disabled]="!canManage()"
@@ -94,59 +95,6 @@
       </div>
     </section>
 
-    <section class="panel danger-panel">
-      <div class="panel-header">
-        <h2 class="panel-title">Zona berbahaya</h2>
-      </div>
-      <div class="panel-body stack">
-        <p class="text-secondary">
-          Mengarsipkan workspace menjadikan seluruh data hanya bisa dibaca sampai dipulihkan.
-          Tindakan ini hanya dapat dilakukan oleh Super Admin.
-        </p>
-        @if (isSuperAdmin()) {
-          @if (ws.currentWorkspace()?.archived_at) {
-            <div class="row">
-              <button type="button" class="btn btn-secondary" (click)="restore()">
-                <app-icon name="refresh" [size]="16" />
-                Pulihkan workspace
-              </button>
-            </div>
-          } @else {
-            <div class="row">
-              <button
-                type="button"
-                class="btn btn-danger"
-                (click)="showArchiveConfirm.set(true)"
-              >
-                <app-icon name="archive" [size]="16" />
-                Arsipkan workspace
-              </button>
-            </div>
-          }
-        } @else {
-          <p class="form-hint">Hanya Super Admin yang dapat mengarsipkan workspace.</p>
-        }
-      </div>
-    </section>
-  }
-
-  @if (showArchiveConfirm()) {
-    <app-dialog title="Arsipkan workspace" (closed)="showArchiveConfirm.set(false)">
-      <p>
-        Mengarsipkan <strong>{{ name() }}</strong> menjadikan seluruh data di dalamnya hanya
-        bisa dibaca sampai workspace dipulihkan.
-      </p>
-      <div dialogFooter>
-        <button
-          type="button"
-          class="btn btn-secondary"
-          (click)="showArchiveConfirm.set(false)"
-        >
-          Batal
-        </button>
-        <button type="button" class="btn btn-danger" (click)="archive()">Arsipkan</button>
-      </div>
-    </app-dialog>
   }
 </div>
 }

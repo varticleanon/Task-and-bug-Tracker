@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -14,6 +14,7 @@ import { IconComponent } from '../../../shared/components/icon/icon.component';
 import { StatusChipComponent } from '../../../shared/components/status-chip/status-chip.component';
 import { EmptyStateComponent } from '../../../shared/components/empty-state/empty-state.component';
 import { ErrorStateComponent } from '../../../shared/components/error-state/error-state.component';
+import { SelectComponent, SelectOption } from '../../../shared/components/select/select.component';
 
 @Component({
   selector: 'app-item-list',
@@ -25,7 +26,8 @@ import { ErrorStateComponent } from '../../../shared/components/error-state/erro
     IconComponent,
     StatusChipComponent,
     EmptyStateComponent,
-    ErrorStateComponent
+    ErrorStateComponent,
+    SelectComponent
   ],
   templateUrl: './item-list.component.html',
   styleUrls: ['./item-list.component.css']
@@ -56,6 +58,39 @@ export class ItemListComponent {
 
   readonly canWrite = this.ws.canWrite;
   readonly members = this.ws.workspaceMembers;
+
+  readonly typeOptions: SelectOption[] = [
+    { value: '', label: 'Semua tipe' },
+    { value: 'TASK', label: 'Task' },
+    { value: 'BUG', label: 'Bug' }
+  ];
+
+  readonly statusOptions: SelectOption[] = [
+    { value: '', label: 'Semua status' },
+    { value: 'TODO', label: 'Belum mulai' },
+    { value: 'IN_PROGRESS', label: 'Dikerjakan' },
+    { value: 'IN_REVIEW', label: 'Ditinjau' },
+    { value: 'BLOCKED', label: 'Terhambat' },
+    { value: 'DONE', label: 'Selesai' }
+  ];
+
+  readonly priorityOptions: SelectOption[] = [
+    { value: '', label: 'Semua prioritas' },
+    { value: 'LOW', label: 'Rendah' },
+    { value: 'MEDIUM', label: 'Sedang' },
+    { value: 'HIGH', label: 'Tinggi' },
+    { value: 'CRITICAL', label: 'Kritis' }
+  ];
+
+  readonly pageSizeOptions: SelectOption[] = [10, 20, 50, 100].map(value => ({
+    value,
+    label: String(value)
+  }));
+
+  readonly assigneeOptions = computed<SelectOption[]>(() => [
+    { value: '', label: 'Semua PIC' },
+    ...this.members().map(member => ({ value: member.user_id, label: member.name }))
+  ]);
 
   private readonly searchSubject = new Subject<string>();
 
@@ -88,6 +123,30 @@ export class ItemListComponent {
   onSearchInput(value: string): void {
     this.searchQuery.set(value);
     this.searchSubject.next(value);
+  }
+
+  setFilterType(value: string | number | null): void {
+    this.filterType.set(String(value ?? ''));
+    this.onFilterChange();
+  }
+
+  setFilterStatus(value: string | number | null): void {
+    this.filterStatus.set(String(value ?? ''));
+    this.onFilterChange();
+  }
+
+  setFilterPriority(value: string | number | null): void {
+    this.filterPriority.set(String(value ?? ''));
+    this.onFilterChange();
+  }
+
+  setFilterAssignee(value: string | number | null): void {
+    this.filterAssigneeId.set(String(value ?? ''));
+    this.onFilterChange();
+  }
+
+  setPageSize(value: string | number | null): void {
+    this.onPageSizeChange(Number(value) || 20);
   }
 
   onFilterChange(): void {

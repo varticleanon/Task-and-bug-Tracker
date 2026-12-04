@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  HostListener,
   computed,
   inject,
   signal
@@ -17,6 +18,7 @@ import { EmptyStateComponent } from '../../shared/components/empty-state/empty-s
 import { ErrorStateComponent } from '../../shared/components/error-state/error-state.component';
 import { IconComponent } from '../../shared/components/icon/icon.component';
 import { StatusChipComponent } from '../../shared/components/status-chip/status-chip.component';
+import { ViewMode, ViewToggleComponent } from '../../shared/components/view-toggle/view-toggle.component';
 
 @Component({
   selector: 'app-workspace-list',
@@ -29,7 +31,8 @@ import { StatusChipComponent } from '../../shared/components/status-chip/status-
     EmptyStateComponent,
     ErrorStateComponent,
     IconComponent,
-    StatusChipComponent
+    StatusChipComponent,
+    ViewToggleComponent
   ],
   templateUrl: './workspace-list.component.html',
   styleUrls: ['./workspace-list.component.css']
@@ -49,6 +52,8 @@ export class WorkspaceListComponent {
 
   readonly search = signal<string>('');
   readonly page = signal<number>(1);
+  readonly view = signal<ViewMode>(this.readView('tb.view.workspaces'));
+  readonly openMenuId = signal<string | null>(null);
 
   readonly showCreateModal = signal(false);
   readonly pendingArchive = signal<Workspace | null>(null);
@@ -130,6 +135,23 @@ export class WorkspaceListComponent {
     this.page.set(1);
   }
 
+  setView(view: ViewMode): void {
+    this.view.set(view);
+    try {
+      localStorage.setItem('tb.view.workspaces', view);
+    } catch {
+      // Preferensi tampilan hanya berlaku di sesi ini bila storage diblokir.
+    }
+  }
+
+  private readView(key: string): ViewMode {
+    try {
+      return localStorage.getItem(key) === 'card' ? 'card' : 'list';
+    } catch {
+      return 'list';
+    }
+  }
+
   goToPage(page: number): void {
     const total = this.totalPages();
     if (page < 1 || page > total) return;
@@ -144,9 +166,32 @@ export class WorkspaceListComponent {
     this.goToPage(this.page() - 1);
   }
 
-  selectWorkspace(ws: Workspace): void {
+  selectWorkspace(ws: Workspace, event?: Event): void {
+    event?.stopPropagation();
+    this.closeMenu();
     if (!ws || ws.archived_at && !this.canManage()) return;
     this.ws.switchWorkspace(ws);
+  }
+
+  toggleMenu(event: Event, workspaceId: string): void {
+    event.stopPropagation();
+    this.openMenuId.update(current => (current === workspaceId ? null : workspaceId));
+  }
+
+  closeMenu(): void {
+    this.openMenuId.set(null);
+  }
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    if (!(event.target as HTMLElement).closest('.workspace-menu')) {
+      this.closeMenu();
+    }
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    this.closeMenu();
   }
 
   openCreateModal(): void {
@@ -200,7 +245,9 @@ export class WorkspaceListComponent {
       });
   }
 
-  confirmArchive(ws: Workspace): void {
+  confirmArchive(ws: Workspace, event?: Event): void {
+    event?.stopPropagation();
+    this.closeMenu();
     this.errorMessage.set(null);
     this.pendingArchive.set(ws);
   }
@@ -225,7 +272,9 @@ export class WorkspaceListComponent {
     });
   }
 
-  restoreWorkspace(ws: Workspace): void {
+  restoreWorkspace(ws: Workspace, event?: Event): void {
+    event?.stopPropagation();
+    this.closeMenu();
     this.errorMessage.set(null);
     this.ws.restoreWorkspace(ws.id).subscribe({
       next: () => this.loadWorkspaces(),

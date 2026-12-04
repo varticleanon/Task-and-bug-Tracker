@@ -36,6 +36,10 @@ func (s *LocalStorage) Save(key string, data []byte) error {
 	path := s.GetPath(key)
 	tmpPath := path + ".tmp"
 
+	if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
+		return fmt.Errorf("failed to create storage directory: %w", err)
+	}
+
 	if err := os.WriteFile(tmpPath, data, 0600); err != nil {
 		return fmt.Errorf("failed to write temp file: %w", err)
 	}

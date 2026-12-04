@@ -2,6 +2,7 @@ package http
 
 import (
 	"net/http"
+	"strings"
 
 	"github.com/go-chi/chi/v5"
 	chiMiddleware "github.com/go-chi/chi/v5/middleware"
@@ -13,7 +14,7 @@ import (
 	"time"
 )
 
-func NewRouter(pool *pgxpool.Pool, sessionStore *auth.SessionStore, csrfSecret string, isProd bool, store storage.Storage) http.Handler {
+func NewRouter(pool *pgxpool.Pool, sessionStore *auth.SessionStore, csrfSecret string, isProd bool, recaptchaSecret string, recaptchaHostnames string, store storage.Storage) http.Handler {
 	r := chi.NewRouter()
 
 	r.Use(chiMiddleware.RequestID)
@@ -30,7 +31,14 @@ func NewRouter(pool *pgxpool.Pool, sessionStore *auth.SessionStore, csrfSecret s
 	r.Get("/health/live", healthHandler.Live)
 	r.Get("/health/ready", healthHandler.Ready)
 
-	authHandler := handlers.NewAuthHandler(pool, sessionStore, []byte(csrfSecret), isProd)
+	var allowedHosts []string
+	for _, host := range strings.Split(recaptchaHostnames, ",") {
+		if host = strings.TrimSpace(host); host != "" {
+			allowedHosts = append(allowedHosts, host)
+		}
+	}
+	authHandler := handlers.NewAuthHandler(pool, sessionStore, []byte(csrfSecret), isProd, recaptchaSecret, allowedHosts...)
+	profileHandler := handlers.NewProfileHandler(pool, store)
 	r.Post("/api/v1/auth/login", authHandler.Login)
 
 	r.Group(func(r chi.Router) {
@@ -42,6 +50,10 @@ func NewRouter(pool *pgxpool.Pool, sessionStore *auth.SessionStore, csrfSecret s
 
 		// ... rest of routes
 		r.Get("/api/v1/auth/me", authHandler.Me)
+		r.Patch("/api/v1/auth/me", authHandler.UpdateProfile)
+		r.Get("/api/v1/auth/me/avatar", profileHandler.GetAvatar)
+		r.Post("/api/v1/auth/me/avatar", profileHandler.UploadAvatar)
+		r.Delete("/api/v1/auth/me/avatar", profileHandler.DeleteAvatar)
 		r.Post("/api/v1/auth/change-password", authHandler.ChangePassword)
 		r.Post("/api/v1/auth/logout", authHandler.Logout)
 

@@ -13,6 +13,17 @@ export interface ChangePasswordResponse {
   data: { user: User; message: string };
 }
 
+export interface UpdateProfilePayload {
+  name: string;
+  email: string;
+  current_password?: string;
+  new_password?: string;
+}
+
+export interface AvatarResponse {
+  data: { avatar_url: string; mime_type: string; byte_size: number };
+}
+
 /**
  * AuthService adalah satu-satunya sumber kebenaran status sesi di frontend.
  * Sesi dikelola server melalui HttpOnly cookie; frontend tidak pernah
@@ -48,13 +59,34 @@ export class AuthService {
   }
 
   /** Memanggil POST /auth/login dan menyimpan user di signal. */
-  login(email: string, password: string): Observable<AuthResponse> {
+  login(email: string, password: string, recaptchaToken: string): Observable<AuthResponse> {
     return this.http
-      .post<AuthResponse>(`${environment.apiUrl}/auth/login`, { email, password })
+      .post<AuthResponse>(`${environment.apiUrl}/auth/login`, {
+        email,
+        password,
+        'g-recaptcha-response': recaptchaToken
+      })
       .pipe(
         timeout(30000),
         tap(res => this.setUser(res.data.user))
       );
+  }
+
+  /** Memperbarui nama, email, dan opsional password akun yang sedang login. */
+  updateProfile(payload: UpdateProfilePayload): Observable<AuthResponse> {
+    return this.http
+      .patch<AuthResponse>(`${environment.apiUrl}/auth/me`, payload)
+      .pipe(tap(res => this.setUser(res.data.user)));
+  }
+
+  uploadAvatar(file: File): Observable<AvatarResponse> {
+    const form = new FormData();
+    form.append('image', file, file.name);
+    return this.http.post<AvatarResponse>(`${environment.apiUrl}/auth/me/avatar`, form);
+  }
+
+  deleteAvatar(): Observable<void> {
+    return this.http.delete<void>(`${environment.apiUrl}/auth/me/avatar`);
   }
 
   /** Memanggil GET /auth/me. */
@@ -78,12 +110,14 @@ export class AuthService {
   /** Memanggil POST /auth/change-password; server menerbitkan sesi baru. */
   changePassword(
     currentPassword: string,
-    newPassword: string
+    newPassword: string,
+    recaptchaToken: string
   ): Observable<ChangePasswordResponse> {
     return this.http
       .post<ChangePasswordResponse>(`${environment.apiUrl}/auth/change-password`, {
         current_password: currentPassword,
-        new_password: newPassword
+        new_password: newPassword,
+        'g-recaptcha-response': recaptchaToken
       })
       .pipe(tap(res => this.setUser(res.data.user)));
   }
