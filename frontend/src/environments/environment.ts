@@ -10,8 +10,8 @@
 export const environment = {
   production: false,
   apiUrl: '/absproxy/8081/api/v1',
-  // Set false to temporarily bypass the widget. Requires a frontend rebuild.
-  recaptchaEnabled: false,
+  // reCAPTCHA v2 widget aktif. Set false hanya untuk bypass lokal sementara.
+  recaptchaEnabled: true,
   // Public reCAPTCHA v2 site key; safe to ship to the browser.
   recaptchaSiteKey: '6LfHmjQuAAAAAC5Oqe42-Q8Qs1NhLXqwcO1kB6kN'
 };
