@@ -163,7 +163,7 @@ import { SelectComponent, SelectOption } from '../components/select/select.compo
 
           <div class="topbar-title">
             <span class="topbar-breadcrumb">
-              <span class="topbar-crumb truncate">{{ workspaceName() }}</span>
+              <span class="topbar-crumb">Workspace</span>
               <span class="topbar-sep" aria-hidden="true">/</span>
               <span class="topbar-crumb-current">{{ pageTitle() }}</span>
             </span>
@@ -282,10 +282,6 @@ export class WorkspaceLayoutComponent implements AfterViewInit {
    * localStorage karena ini preferensi tampilan, bukan token atau rahasia.
    */
   readonly collapsed = signal(false);
-
-  protected readonly workspaceName = computed(
-    () => this.ws.currentWorkspace()?.name ?? 'Workspace'
-  );
 
   protected readonly workspacePlaceholder = computed(() =>
     this.workspaceOptions().length

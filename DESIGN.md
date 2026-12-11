@@ -73,7 +73,7 @@ Backdrop-blur pada navigasi **tidak dipakai**. Topbar tidak menimpa konten yang 
 - **Daftar:** baris bertumpuk dengan garis rambut 1px, padding 12px 16px, saat hover latar halus berubah.
 - **Checkbox:** 20px, radius penuh, latar permukaan-3 saat tidak terpilih, aksen saat terpilih.
 - **Tabel:** header latar permukaan-2, baris dipisah garis rambut 1px, kolom angka memakai tabular figures.
-- **Navigasi:** sidebar 264px, sticky, garis rambut 1px di kanan. Item aktif memakai blok tinta solid dengan teks terang. Bisa ditutup jadi rail ikon 64px di desktop, dan jadi drawer di bawah 1024px.
+- **Navigasi:** sidebar 240px, sticky, dibedakan dari kanvas oleh nada permukaan, bukan garis pemisah. Item aktif memakai pill indigo solid dengan teks kontras. Bisa ditutup jadi rail ikon 68px di desktop, dan jadi drawer di bawah 1024px.
 
 ## Spasi dan radius
 
@@ -86,9 +86,9 @@ Satuan dasar 4px. Skala: 4, 8, 12, 16, 20, 24, 32, 40, 48.
 
 ## Tata letak
 
-- Sidebar 264px, sticky, garis rambut 1px. Di desktop bisa ditutup jadi rail ikon 64px; di bawah 1024px jadi drawer.
-- Info akun dan tombol keluar berada di sidebar, bukan topbar.
-- Topbar berisi workspace switcher, chip peran, dan toggle tema.
+- Sidebar 240px, sticky, tanpa garis pemisah. Di desktop bisa ditutup jadi rail ikon 68px; di bawah 1024px jadi drawer.
+- Info akun dan tombol keluar berada di kanan topbar.
+- Topbar menyatu dengan kanvas, tanpa border bawah: breadcrumb di kiri, workspace switcher, toggle tema, dan akun di kanan.
 - Konten maksimum 1280px, padding 24px (16px di ponsel).
 - Tabel data berubah menjadi daftar kartu di bawah 720px lewat satu aturan CSS, bukan duplikasi markup.
 - Breakpoint: 560 / 720 / 1024 / 1280.

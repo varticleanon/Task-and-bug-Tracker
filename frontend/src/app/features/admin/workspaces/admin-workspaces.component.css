@@ -17,7 +17,7 @@
   padding: var(--space-4);
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-card);
 }
 
 .admin-workspace-card-head {

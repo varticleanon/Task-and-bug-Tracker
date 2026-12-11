@@ -101,12 +101,15 @@ export interface SelectOption {
       font-size: 0.875rem;
       font-weight: 600;
       cursor: pointer;
-      transition: border-color 0.14s ease, background 0.14s ease;
+      transition: border-color 0.14s ease, background 0.14s ease,
+        box-shadow 0.14s ease, transform 0.14s ease;
     }
 
     .app-select-trigger:hover:not(:disabled) {
-      border-color: var(--ink-3);
-      background: var(--surface-2);
+      border-color: var(--accent-line);
+      background: var(--surface);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px var(--accent-ring);
     }
 
     .app-select-trigger:disabled {

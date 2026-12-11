@@ -1,6 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 554 554" role="img" aria-labelledby="t">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -50 654 654" role="img" aria-labelledby="t">
   <title id="t">Task &amp; Bug Tracker</title>
 
+  <!--
+    Canvas diberi padding 50 satuan di semua sisi supaya stroke lingkaran
+    tidak menempel ke tepi saat logo dikecilkan menjadi favicon.
+  -->
   <!-- Target: dua busana C yang terbuka di kanan, digambar sebagai stroke -->
   <path d="M 483.3 313.4 A 209.5 209.5 0 1 1 471.2 198.5"
         fill="none" stroke="#0D34DB" stroke-width="75"/>
